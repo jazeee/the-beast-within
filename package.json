@@ -1,0 +1,11 @@
+{
+  "name": "altered-states",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A browser beat-'em-up inspired by Altered Beast",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "for f in server.mjs src/*.js src/*/*.js; do node --check \"$f\" || exit 1; done"
+  }
+}

@@ -1,0 +1,85 @@
+import { GRAVITY, GROUND_Y } from '../constants.js';
+import { clamp, isDefined } from '../util.js';
+import { forms } from './forms.js';
+import { startMelee, updateMelee, updateSpecial, useBeastSpecial } from './attacks.js';
+
+export function updatePlayer(world, dt) {
+  const { player, input } = world;
+  const form = forms[player.form];
+  player.animTime += dt;
+  player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+  player.hurtTimer = Math.max(0, player.hurtTimer - dt);
+  player.cooldown = Math.max(0, player.cooldown - dt);
+  player.castTimer = Math.max(0, (player.castTimer ?? 0) - dt);
+  player.pumpTimer = Math.max(0, player.pumpTimer - dt);
+  player.isFlying = Boolean(form.canFly);
+  player.h = (player.crouching ? 70 : 108) * form.scale;
+  player.w = 34 * form.scale;
+
+  const canControl = player.hurtTimer <= 0 && !player.dead && !world.controlsLocked;
+  const isBusy = isDefined(player.attack) && player.attack.name !== 'jumpKick';
+  const isDashing = player.special?.name === 'dash';
+  let moveX = 0;
+  if (canControl) moveX = (input.isDown('right') ? 1 : 0) - (input.isDown('left') ? 1 : 0);
+
+  if (player.isFlying) {
+    const moveY = canControl ? (input.isDown('down') ? 1 : 0) - (input.isDown('up') ? 1 : 0) : 0;
+    if (moveX !== 0 && !isDashing) player.facing = moveX;
+    if (player.hurtTimer <= 0) {
+      player.vx = moveX * form.speed;
+      player.vy = moveY * form.speed * 0.85;
+    } else {
+      player.vx *= 0.9;
+      player.vy *= 0.9;
+    }
+    player.crouching = false;
+    player.onGround = false;
+    if (canControl && input.wasPressed('punch')) useBeastSpecial(world, 'ranged');
+    if (canControl && input.wasPressed('kick')) useBeastSpecial(world, 'movement');
+    player.x += player.vx * dt;
+    player.y = clamp(player.y + player.vy * dt, 150, GROUND_Y - 10);
+  } else {
+    player.crouching = canControl && player.onGround && input.isDown('down') && !isDashing;
+    if (canControl && !isBusy && !isDashing) {
+      if (moveX !== 0) player.facing = moveX;
+      if (player.hurtTimer <= 0) {
+        const target = player.crouching ? 0 : moveX * form.speed;
+        player.vx = player.onGround ? target : player.vx + (target - player.vx) * Math.min(1, dt * 6);
+      }
+      if (input.wasPressed('jump') && player.onGround && !input.isDown('down')) {
+        player.vy = -form.jump;
+        player.onGround = false;
+        world.audio.play('jump');
+      }
+    } else if (player.onGround && player.hurtTimer <= 0 && !isDashing) {
+      player.vx *= 0.7;
+    }
+
+    if (canControl) {
+      if (player.form === 'human') {
+        if (!isDefined(player.attack)) {
+          if (input.wasPressed('punch')) startMelee(world, 'punch');
+          else if (input.wasPressed('kick')) startMelee(world, player.onGround ? (player.crouching ? 'crouchKick' : 'kick') : 'jumpKick');
+        }
+      } else {
+        if (input.wasPressed('punch')) useBeastSpecial(world, 'ranged');
+        if (input.wasPressed('kick')) useBeastSpecial(world, 'movement');
+      }
+    }
+
+    player.vy += GRAVITY * dt;
+    player.x += player.vx * dt;
+    player.y += player.vy * dt;
+    if (player.y >= GROUND_Y) {
+      player.y = GROUND_Y;
+      player.vy = 0;
+      player.onGround = true;
+    } else {
+      player.onGround = false;
+    }
+  }
+
+  player.x = clamp(player.x, world.cameraX + 30, world.cameraX + 930);
+  updateMelee(world, dt);
+  updateSpecial(world, dt);
+}
