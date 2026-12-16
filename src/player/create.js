@@ -25,5 +25,7 @@ export function createPlayer({ x, lives, maxHp }) {
     dead: false,
     animTime: 0,
     pumpTimer: 0,
+    combo: { chain: [], window: 0, queued: [], hits: 0, hitTimer: 0 },
+    upHold: undefined,
   };
 }

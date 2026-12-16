@@ -24,6 +24,11 @@ export function damageEnemy(world, { target, damage, knockback = 220, fromX }) {
   world.audio.play(target.isBoss ? 'bossHit' : 'punch');
   world.shake = Math.max(world.shake, target.isBoss ? 4 : 3);
   world.hitStop = Math.max(world.hitStop, 0.05);
+  const combo = world.player.combo;
+  combo.hits = combo.hitTimer > 0 ? combo.hits + 1 : 1;
+  combo.hitTimer = 1.2;
+  // Combos pay off: every hit beyond the second adds a growing score bonus.
+  if (combo.hits >= 3) world.score += (combo.hits - 2) * 20;
   if (target.hp <= 0) {
     target.dead = true;
     target.onDeath?.(world);
@@ -38,6 +43,9 @@ export function hurtPlayer(world, { damage, fromX }) {
   const player = world.player;
   if (player.invulnTimer > 0 || player.dead || isDefined(world.transform) || world.controlsLocked) return false;
   player.hp -= damage;
+  player.combo.hits = 0;
+  player.combo.queued = [];
+  player.combo.chain = [];
   player.invulnTimer = world.difficulty.invuln;
   player.hurtTimer = 0.35;
   player.attack = undefined;

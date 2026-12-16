@@ -53,6 +53,16 @@ export function drawHud(ctx, world) {
   drawPanelText(ctx, { text: `LIVES x${Math.max(0, player.lives)}`, x: WIDTH - 20, y: 26, size: 16, align: 'right', color: '#ff8a8a' });
   drawPanelText(ctx, { text: world.difficulty.label.toUpperCase(), x: WIDTH - 20, y: 48, size: 11, align: 'right', color: '#999' });
 
+  const combo = player.combo;
+  if (combo.hits >= 2) {
+    const pop = 1 + Math.max(0, combo.hitTimer - 1) * 2;
+    ctx.save();
+    ctx.translate(WIDTH - 40, 130);
+    ctx.scale(pop, pop);
+    drawPanelText(ctx, { text: `${combo.hits} HITS`, x: 0, y: 0, size: 26, align: 'right', color: combo.hits >= 5 ? '#ff7a3a' : '#ffd76a' });
+    ctx.restore();
+  }
+
   const boss = world.boss;
   if (isDefined(boss) && !boss.dead && !boss.entering) {
     drawPanelText(ctx, { text: boss.name.toUpperCase(), x: WIDTH / 2, y: HEIGHT - 32, size: 14, align: 'center', color: '#ff9090' });
@@ -61,6 +71,6 @@ export function drawHud(ctx, world) {
 
   if (player.form !== 'human' && world.time - (world.transformedAt ?? -99) < 6 && world.time % 1 < 0.75) {
     const canSwitch = world.stageIndex > 0;
-    drawPanelText(ctx, { text: `CTRL: POWER SHOT   SHIFT: BEAST MOVE${canSwitch ? '   B: SWITCH BEAST' : ''}`, x: WIDTH / 2, y: 100, size: 14, align: 'center', color: '#ffd76a' });
+    drawPanelText(ctx, { text: `CTRL: POWER SHOT (↑ TO AIM UP)   SHIFT: BEAST MOVE${canSwitch ? '   B: SWITCH' : ''}`, x: WIDTH / 2, y: 100, size: 14, align: 'center', color: '#ffd76a' });
   }
 }

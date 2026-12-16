@@ -177,6 +177,8 @@ def build_sprites():
     copy(patreon, 'demon-Files/PNG/breath-fire.png', 'fx/breath-fire.png')
     copy('sideview', 'sunny-dragon/PNG/spritesheets/sunny-dragon-fly.png', 'sprites/dragon.png')
     strip(find('sideview', 'Grotto-escape-2-FX/PNG/sprites/electro-shock/*.png'), 'fx/electro-shock.png')
+    for effect in ['slash-upward', 'slash-circular', 'slash-horizontal', 'energy-smack']:
+        strip(find('sideview', f'Grotto-escape-2-FX/PNG/sprites/{effect}/*.png'), f'fx/{effect}.png')
     copy('underwater', 'PNG/enemies/fish-big.png', 'sprites/fish.png')
     copy('warped', 'PNG/spritesheets/enemies/octopus.png', 'sprites/octopus.png')
     copy('warped', 'PNG/spritesheets/enemies/jumper-idle.png', 'sprites/jumper.png')

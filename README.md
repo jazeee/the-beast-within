@@ -35,12 +35,27 @@ On every difficulty: Game Over lets you continue from the current stage, dying d
 | Action | Keys | Gamepad |
 | --- | --- | --- |
 | Move | ← → / A D | D-pad / stick |
-| Jump (fly up as dragon) | Space / ↑ / W | A |
+| Jump (fly up as dragon) | Space, or tap ↑ / W | A, or D-pad up |
 | Crouch (fly down) | ↓ / S | D-pad down |
 | Punch, or the beast's power shot | Ctrl / J / Z | X |
 | Kick (crouch / jump kick), or the beast's move | Shift / K / X | B / Y |
+| Attack upward (anti-air) | hold ↑ + punch / kick | hold up + X / B |
 | Switch beast | B | LB / RB |
 | Pause / Mute | P / M | Start / Select |
+
+### Combos
+
+Press attacks in rhythm; presses made mid-move are buffered.
+
+| Input | Move |
+| --- | --- |
+| Punch, Punch | Jab → Cross |
+| Punch, Punch, Punch | … → **Thunder Fist**: heavy blast that sends enemies flying |
+| Punch, Punch, Kick | … → **Rising Dragon**: leaping kick that hits everything above you |
+| Kick, Kick | Kick → **Whirlwind**: spinning kick that hits both sides |
+| ↑ + Punch / ↑ + Kick | Uppercut / High kick for flying enemies |
+
+Chained hits build a hit counter, and every hit past the second scores a bonus. As a beast, holding ↑ aims the power shot upward.
 
 Each stage you reach unlocks its beast. Once you have transformed, **B** cycles through every beast unlocked so far, so from stage 2 onward you can swap between, say, the Werewolf's fireballs and the Weredragon's flight.
 

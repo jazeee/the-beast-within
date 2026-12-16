@@ -27,6 +27,7 @@ export function switchBeast(world) {
   player.form = unlocked[(unlocked.indexOf(player.form) + 1) % unlocked.length];
   player.special = undefined;
   player.attack = undefined;
+  player.combo.queued = [];
   player.cooldown = 0.3;
   if (forms[player.form].canFly && !wasFlying) player.y = GROUND_Y - 120;
   if (!forms[player.form].canFly && wasFlying) player.vy = 0;

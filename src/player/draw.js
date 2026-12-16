@@ -13,6 +13,12 @@ const heroAnimations = {
   kick: { frames: [13, 14, 15, 16, 17] },
   crouchKick: { frames: [8, 9, 10, 11, 12] },
   jumpKick: { frames: [4, 5], fps: 8, loop: false },
+  cross: { frames: [24, 26, 27, 28, 29] },
+  thunderFist: { frames: [24, 24, 25, 26, 27, 28, 29] },
+  whirlwind: { frames: [13, 14, 15, 16, 17] },
+  uppercut: { frames: [13, 14, 14, 15] },
+  highKick: { frames: [13, 14, 15, 15, 16] },
+  risingDragon: { frames: [14, 15, 0, 1, 1] },
   hurt: { frames: [18, 19], fps: 8, loop: false },
 };
 
@@ -51,7 +57,22 @@ function drawHero(ctx, player, { flash }) {
     ctx.fillRect(player.x - 120, player.y - 180, 240, 200);
     ctx.restore();
   }
-  drawSprite(ctx, { sheet: 'hero', frame: getHeroFrame(player), x: player.x, y: player.y, facing: player.facing, scale: scale * pump, flash, tint: player.power >= 2 ? 'saturate(1.3) brightness(1.1)' : undefined });
+  const attack = player.attack;
+  const spin = attack?.spin ? Math.sin((attack.timer / attack.duration) * Math.PI * 2) : 1;
+  // Whirlwind flips the sprite back and forth so the kick reads as a full spin.
+  const facing = spin < 0 ? -player.facing : player.facing;
+  if (attack?.name === 'thunderFist' || attack?.name === 'risingDragon') {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.5;
+    const glow = ctx.createRadialGradient(player.x, player.y - 70, 4, player.x, player.y - 70, 90);
+    glow.addColorStop(0, '#9fe6ff');
+    glow.addColorStop(1, 'rgba(60,140,255,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(player.x - 100, player.y - 170, 200, 200);
+    ctx.restore();
+  }
+  drawSprite(ctx, { sheet: 'hero', frame: getHeroFrame(player), x: player.x, y: player.y, facing, scale: scale * pump, flash, tint: player.power >= 2 ? 'saturate(1.3) brightness(1.1)' : undefined });
 }
 
 function drawBeast(ctx, player, { flash }) {

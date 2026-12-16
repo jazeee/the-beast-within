@@ -114,6 +114,7 @@ export function renderWorld(ctx, world) {
     ctx.globalAlpha = Math.max(0, alpha);
     drawPanelText(ctx, { text: world.stageIndex === 0 ? 'Rise from your grave!' : `Stage ${world.stageIndex + 1}`, x: WIDTH / 2, y: 220, size: 64, align: 'center', color: '#ffd76a', font: TITLE_FONT });
     drawPanelText(ctx, { text: world.stage.name.toUpperCase(), x: WIDTH / 2, y: 262, size: 18, align: 'center' });
+    if (world.stageIndex === 0) drawPanelText(ctx, { text: 'HOLD ↑ + ATTACK TO HIT FLYERS · CHAIN ATTACKS FOR COMBOS', x: WIDTH / 2, y: 296, size: 12, align: 'center', color: '#bdf' });
     ctx.globalAlpha = 1;
   }
   if (world.phase === 'neff' && world.phaseTimer > 0.5 && world.phaseTimer < 3) {

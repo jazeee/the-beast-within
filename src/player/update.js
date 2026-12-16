@@ -1,7 +1,7 @@
 import { GRAVITY, GROUND_Y } from '../constants.js';
 import { clamp, isDefined } from '../util.js';
 import { forms } from './forms.js';
-import { startMelee, updateMelee, updateSpecial, useBeastSpecial } from './attacks.js';
+import { pressMelee, updateMelee, updateSpecial, useBeastSpecial } from './attacks.js';
 import { switchBeast } from '../transform.js';
 
 export function updatePlayer(world, dt) {
@@ -48,7 +48,15 @@ export function updatePlayer(world, dt) {
         const target = player.crouching ? 0 : moveX * form.speed;
         player.vx = player.onGround ? target : player.vx + (target - player.vx) * Math.min(1, dt * 6);
       }
-      if (input.wasPressed('jump') && player.onGround && !input.isDown('down')) {
+      // Up doubles as the aim-up modifier: it jumps after a brief hold or on release, unless an attack claimed it first.
+      if (input.wasPressed('up')) player.upHold = { time: 0, used: false };
+      if (isDefined(player.upHold)) {
+        player.upHold.time += dt;
+        if (input.wasPressed('punch') || input.wasPressed('kick')) player.upHold.used = true;
+      }
+      const isUpJump = isDefined(player.upHold) && !player.upHold.used && (input.wasReleased('up') || player.upHold.time >= 0.12);
+      if (isUpJump || !input.isDown('up')) player.upHold = isUpJump ? { ...player.upHold, used: true } : undefined;
+      if ((input.wasPressed('jump') || isUpJump) && player.onGround && !input.isDown('down')) {
         player.vy = -form.jump;
         player.onGround = false;
         world.audio.play('jump');
@@ -59,10 +67,8 @@ export function updatePlayer(world, dt) {
 
     if (canControl) {
       if (player.form === 'human') {
-        if (!isDefined(player.attack)) {
-          if (input.wasPressed('punch')) startMelee(world, 'punch');
-          else if (input.wasPressed('kick')) startMelee(world, player.onGround ? (player.crouching ? 'crouchKick' : 'kick') : 'jumpKick');
-        }
+        if (input.wasPressed('punch')) pressMelee(world, 'punch');
+        else if (input.wasPressed('kick')) pressMelee(world, 'kick');
       } else {
         if (input.wasPressed('punch')) useBeastSpecial(world, 'ranged');
         if (input.wasPressed('kick')) useBeastSpecial(world, 'movement');
