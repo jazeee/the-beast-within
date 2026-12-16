@@ -19,7 +19,9 @@ export function updatePlayer(world, dt) {
   player.h = player.crouching ? form.body.crouchH : form.body.h;
   player.w = form.body.w;
 
-  const isBusy = isDefined(player.attack) && player.attack.name !== 'jumpKick';
+  const attack = player.attack;
+  // During a swing's wind-up and hit frames the player keeps facing the target; once it recovers they may turn freely.
+  const isSwinging = isDefined(attack) && attack.timer <= attack.active[1] && attack.name !== 'jumpKick';
   const isDashing = player.special?.name === 'dash';
   let moveX = 0;
   if (canControl) moveX = (input.isDown('right') ? 1 : 0) - (input.isDown('left') ? 1 : 0);
@@ -42,10 +44,10 @@ export function updatePlayer(world, dt) {
     player.y = clamp(player.y + player.vy * dt, 160, GROUND_Y - 20);
   } else {
     player.crouching = canControl && player.onGround && input.isDown('down') && !isDashing;
-    if (canControl && !isBusy && !isDashing) {
-      if (moveX !== 0) player.facing = moveX;
+    if (canControl && !isDashing) {
+      if (moveX !== 0 && !isSwinging) player.facing = moveX;
       if (player.hurtTimer <= 0) {
-        const target = player.crouching ? 0 : moveX * form.speed;
+        const target = player.crouching ? 0 : moveX * form.speed * (isSwinging ? 0.55 : 1);
         player.vx = player.onGround ? target : player.vx + (target - player.vx) * Math.min(1, dt * 6);
       }
       // Up doubles as the aim-up modifier: it jumps after a brief hold or on release, unless an attack claimed it first.
@@ -67,8 +69,8 @@ export function updatePlayer(world, dt) {
 
     if (canControl) {
       if (player.form === 'human') {
-        if (input.wasPressed('punch')) pressMelee(world, 'punch');
-        else if (input.wasPressed('kick')) pressMelee(world, 'kick');
+        if (input.wasPressed('punch')) pressMelee(world, { button: 'punch', direction: moveX });
+        else if (input.wasPressed('kick')) pressMelee(world, { button: 'kick', direction: moveX });
       } else {
         if (input.wasPressed('punch')) useBeastSpecial(world, 'ranged');
         if (input.wasPressed('kick')) useBeastSpecial(world, 'movement');

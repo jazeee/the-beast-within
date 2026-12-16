@@ -84,6 +84,8 @@ export function updateWorld(world, dt) {
   }
   if (world.hitStop > 0) {
     world.hitStop -= dt;
+    // Presses during the hit-stop freeze must survive until the player update runs again.
+    world.input.holdPresses();
     return undefined;
   }
 

@@ -38,12 +38,12 @@ export function getAllTargets(world) {
 /**
  * Picks the move for a punch or kick press from stance, the Up modifier and the current combo chain.
  * @param {object} world
- * @param {'punch' | 'kick'} button
+ * @param {{ button: 'punch' | 'kick', up: boolean }} press
  * @returns {string} move name
  */
-function chooseMelee(world, button) {
-  const { player, input } = world;
-  if (input.isDown('up')) return button === 'punch' ? 'uppercut' : 'highKick';
+function chooseMelee(world, { button, up }) {
+  const { player } = world;
+  if (up) return button === 'punch' ? 'uppercut' : 'highKick';
   if (!player.onGround) return button === 'kick' ? 'jumpKick' : 'uppercut';
   if (player.crouching) return button === 'kick' ? 'crouchKick' : 'punch';
   const chain = player.combo.chain;
@@ -51,9 +51,10 @@ function chooseMelee(world, button) {
   return link?.move ?? button;
 }
 
-function startMove(world, name) {
+function startMove(world, { name, direction }) {
   const player = world.player;
   const move = meleeMoves[name];
+  if (direction !== 0) player.facing = direction;
   player.attack = { name, timer: 0, hit: new Set(), effectPlayed: false, ...move };
   const isChainable = comboChains.some((link) => link.move === name || link.after[0] === name);
   player.combo.chain = isChainable ? [...player.combo.chain, name].slice(-2) : [];
@@ -65,18 +66,21 @@ function startMove(world, name) {
 }
 
 /**
- * Handles a punch/kick press: starts a move now, or buffers it to chain once the current move finishes.
+ * Handles a punch/kick press. It starts at once if idle or the current move is recovering (cancelling it),
+ * otherwise it is buffered. The direction held at press time decides which way the move is thrown.
  * @param {object} world
- * @param {'punch' | 'kick'} button
+ * @param {{ button: 'punch' | 'kick', direction: number }} press
  */
-export function pressMelee(world, button) {
-  const attack = world.player.attack;
-  const combo = world.player.combo;
-  if (isDefined(attack)) {
-    if (combo.queued.length < 2) combo.queued.push(button);
+export function pressMelee(world, { button, direction }) {
+  const { player, input } = world;
+  const attack = player.attack;
+  const press = { button, direction, up: input.isDown('up') };
+  const isRecovering = isDefined(attack) && attack.timer > attack.active[1];
+  if (isDefined(attack) && !isRecovering) {
+    if (player.combo.queued.length < 2) player.combo.queued.push(press);
     return;
   }
-  startMove(world, chooseMelee(world, button));
+  startMove(world, { name: chooseMelee(world, press), direction });
 }
 
 function playMoveEffect(world, attack) {
@@ -104,11 +108,14 @@ export function updateMelee(world, dt) {
   const attack = player.attack;
   if (!isDefined(attack)) return;
   attack.timer += dt;
-  if (attack.timer >= attack.duration || (attack.name === 'jumpKick' && player.onGround)) {
+  const queued = combo.queued[0];
+  // A buffered press fires as soon as the hit frames finish, rather than waiting out the recovery.
+  const isDone = attack.timer >= attack.duration || (attack.name === 'jumpKick' && player.onGround);
+  if (isDone || (isDefined(queued) && attack.timer > attack.active[1])) {
     player.attack = undefined;
     combo.window = 0.4;
-    const button = combo.queued.shift();
-    if (isDefined(button)) startMove(world, chooseMelee(world, button));
+    combo.queued.shift();
+    if (isDefined(queued)) startMove(world, { name: chooseMelee(world, queued), direction: queued.direction });
     return;
   }
   if (attack.timer < attack.active[0] || attack.timer > attack.active[1]) return;

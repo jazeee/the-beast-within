@@ -33,6 +33,7 @@ export function createInput(target) {
   const padPressed = new Set();
   const padReleased = new Set();
   const listeners = [];
+  let isHolding = false;
 
   target.addEventListener('keydown', (event) => {
     // Ctrl is the punch button, so block browser shortcuts like Ctrl+D while playing.
@@ -73,7 +74,14 @@ export function createInput(target) {
     wasPressed: (action) => keyBindings[action].some((code) => keysPressed.has(code)) || padBindings[action].some((button) => padPressed.has(button)),
     wasReleased: (action) => keyBindings[action].some((code) => keysReleased.has(code)) || padBindings[action].some((button) => padReleased.has(button)),
     beginFrame: pollGamepad,
+    holdPresses: () => {
+      isHolding = true;
+    },
     endFrame: () => {
+      if (isHolding) {
+        isHolding = false;
+        return;
+      }
       keysPressed.clear();
       keysReleased.clear();
       padPressed.clear();
