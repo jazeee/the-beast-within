@@ -13,8 +13,8 @@ export function updatePlayer(world, dt) {
   player.castTimer = Math.max(0, (player.castTimer ?? 0) - dt);
   player.pumpTimer = Math.max(0, player.pumpTimer - dt);
   player.isFlying = Boolean(form.canFly);
-  player.h = (player.crouching ? 70 : 108) * form.scale;
-  player.w = 34 * form.scale;
+  player.h = player.crouching ? form.body.crouchH : form.body.h;
+  player.w = form.body.w;
 
   const canControl = player.hurtTimer <= 0 && !player.dead && !world.controlsLocked;
   const isBusy = isDefined(player.attack) && player.attack.name !== 'jumpKick';
@@ -37,7 +37,7 @@ export function updatePlayer(world, dt) {
     if (canControl && input.wasPressed('punch')) useBeastSpecial(world, 'ranged');
     if (canControl && input.wasPressed('kick')) useBeastSpecial(world, 'movement');
     player.x += player.vx * dt;
-    player.y = clamp(player.y + player.vy * dt, 150, GROUND_Y - 10);
+    player.y = clamp(player.y + player.vy * dt, 160, GROUND_Y - 20);
   } else {
     player.crouching = canControl && player.onGround && input.isDown('down') && !isDashing;
     if (canControl && !isBusy && !isDashing) {

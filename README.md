@@ -1,16 +1,34 @@
 # Altered States
 
-A browser beat-'em-up in the spirit of Sega's *Altered Beast*. Everything is drawn procedurally on a canvas, and all audio is synthesized with Web Audio. There are no assets and no dependencies.
+A browser beat-'em-up in the spirit of Sega's *Altered Beast*, drawn with CC0/CC-BY pixel art (see [CREDITS.md](CREDITS.md)).
 
-Zeus raises you from the grave to rescue Athena from the sorcerer Neff. Kill the glowing white two-headed wolves to collect Spirit Balls. Each one makes you stronger, and the third one transforms you into that stage's beast.
+Zeus raises you from the grave to rescue Athena from the sorcerer Neff. Kill the glowing white wolves to collect Spirit Balls. Each one makes you stronger, and the third one transforms you into that stage's beast.
 
 ## Run
 
 ```sh
-npm start        # http://localhost:8080
+npm install
+npm run dev       # http://localhost:8080
+npm run build     # static site in dist/
 ```
 
-(Any static file server works too, because ES modules need http:// and won't load from file://.)
+The curated assets are committed under `public/media`. To regenerate them from the original packs (needs Python 3 with Pillow, and ffmpeg):
+
+```sh
+npm run assets
+```
+
+## Difficulty
+
+Choose on the title screen with ◀ ▶.
+
+| | Lives | Health | Enemy speed | Boss HP | Health drops |
+| --- | --- | --- | --- | --- | --- |
+| Easy | 5 | 10 | 72% | 55% | 14% |
+| Normal | 4 | 8 | 85% | 75% | 8% |
+| Hard | 3 | 6 | 100% | 100% | 4% |
+
+On every difficulty: Game Over lets you continue from the current stage, dying during a boss fight keeps your beast form, Spirit Balls drift toward you, and the white wolves keep returning until you have transformed.
 
 ## Controls
 
@@ -19,25 +37,26 @@ npm start        # http://localhost:8080
 | Move | ← → / A D | D-pad / stick |
 | Jump (fly up as dragon) | Space / ↑ / W | A |
 | Crouch (fly down) | ↓ / S | D-pad down |
-| Punch, or the beast's ranged power | J / Z | X |
-| Kick (crouch / jump kick), or the beast's movement power | K / X | B / Y |
+| Punch, or the beast's power shot | J / Z | X |
+| Kick (crouch / jump kick), or the beast's move | K / X | B / Y |
 | Pause / Mute | P / M | Start / Select |
 
 ## Stages
 
-| # | Stage | Beast | Ranged (punch) | Move (kick) | Boss |
+| # | Stage | Beast | Punch | Kick | Boss |
 | - | --- | --- | --- | --- | --- |
-| 1 | Graveyard | Werewolf | Fireball | Flaming dash | Aggar (throws heads) |
-| 2 | Crystal Caverns | Weredragon (flies) | Lightning bolt | Electric aura | Octeyes |
-| 3 | Sunken Palace | Werebear | Petrifying breath | Spinning body slam | Moldy Snail |
-| 4 | Underworld | Weretiger | Fire pillars | Flaming uppercut | Crocodile Worm |
+| 1 | Graveyard | Werewolf | Fireball | Flaming dash | Aggar |
+| 2 | Crystal Caverns | Weredragon (flies) | Dark bolt | Electric aura | Octeyes |
+| 3 | Sunken Palace | Stone Golem | Petrifying breath | Spinning slam | Moldy Snail |
+| 4 | Underworld | Hell Beast | Fire pillars | Flaming uppercut | Crocodile Worm |
 | 5 | Neff's Domain | Golden Werewolf | Triple fireball | Super dash | Van Vader |
 
 ## Layout
 
-- `src/main.js`: screen state machine and fixed-timestep loop
+- `src/main.js`: loading, screens and fixed-timestep loop
 - `src/game.js`: per-stage simulation (intro → walk → Neff → boss → clear)
-- `src/player/`: forms, input handling, melee and beast specials, drawing
-- `src/enemies/`, `src/bosses/`: one file per creature
-- `src/rig.js`: jointed figure renderer that all the humanoids share
+- `src/difficulty.js`: difficulty tunables
+- `src/assets/`: sprite manifest, loader and sprite drawing
+- `src/player/`, `src/enemies/`, `src/bosses/`: one file per concern or creature
 - `src/background.js`: parallax scenery for each stage
+- `tools/prepare_assets.py`: downloads and slices the source packs into `public/media`

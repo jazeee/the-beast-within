@@ -1,5 +1,5 @@
 import { GROUND_Y } from './constants.js';
-import { spawnBurst, spawnRing, spawnText } from './particles.js';
+import { spawnBurst, spawnEffect, spawnRing, spawnText } from './particles.js';
 import { forms } from './player/forms.js';
 
 export function beginTransform(world) {
@@ -24,11 +24,13 @@ export function updateTransform(world, dt) {
     player.form = world.stage.beast;
     world.transformedAt = world.time;
     player.hp = player.maxHp;
+    player.invulnTimer = 1.5;
     player.attack = undefined;
     world.flash = 1;
     world.shake = 14;
     spawnRing(world, { x: player.x, y: player.y - 60, color: '#fff', radius: 200, life: 0.6 });
-    spawnText(world, { x: player.x, y: player.y - 160, text: forms[player.form].label.toUpperCase(), color: '#ffd76a', size: 30 });
+    spawnEffect(world, { sheet: 'lightning', frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], fps: 18, x: player.x, y: GROUND_Y, scale: 3, additive: true });
+    spawnText(world, { x: player.x, y: player.y - 160, text: forms[player.form].label.toUpperCase(), color: '#ffd76a', size: 28 });
     if (forms[player.form].canFly) player.y = GROUND_Y - 120;
     world.audio.play('roar');
   }

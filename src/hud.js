@@ -1,68 +1,65 @@
 import { WIDTH, HEIGHT } from './constants.js';
+import { drawSprite, pickFrame } from './assets/sprite.js';
 import { forms, MAX_POWER } from './player/forms.js';
 import { isDefined } from './util.js';
 
-export function drawPanelText(ctx, { text, x, y, size = 16, color = '#fff', align = 'left' }) {
-  ctx.font = `bold ${size}px Georgia, serif`;
+export const TITLE_FONT = '"Pirata One", Georgia, serif';
+export const PIXEL_FONT = 'Silkscreen, monospace';
+
+export function drawPanelText(ctx, { text, x, y, size = 16, color = '#fff', align = 'left', font = PIXEL_FONT }) {
+  ctx.font = `${size}px ${font}`;
   ctx.textAlign = align;
-  ctx.lineWidth = 4;
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(3, size / 5);
   ctx.strokeStyle = '#000';
   ctx.strokeText(text, x, y);
   ctx.fillStyle = color;
   ctx.fillText(text, x, y);
 }
 
+function drawBar(ctx, { x, y, width, height, ratio, color, back = '#200' }) {
+  ctx.fillStyle = '#000';
+  ctx.fillRect(x - 2, y - 2, width + 4, height + 4);
+  ctx.fillStyle = back;
+  ctx.fillRect(x, y, width, height);
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, Math.round(width * Math.max(0, Math.min(1, ratio))), height);
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fillRect(x, y, Math.round(width * Math.max(0, Math.min(1, ratio))), Math.max(1, Math.floor(height / 3)));
+}
+
 export function drawHud(ctx, world) {
   const { player, stage } = world;
-  drawPanelText(ctx, { text: `SCORE ${String(world.score).padStart(7, '0')}`, x: 20, y: 30, color: '#ffd76a' });
-  drawPanelText(ctx, { text: `STAGE ${world.stageIndex + 1}`, x: WIDTH / 2, y: 30, align: 'center' });
-  drawPanelText(ctx, { text: `LIVES ${'♥'.repeat(Math.max(0, player.lives))}`, x: WIDTH - 20, y: 30, align: 'right', color: '#ff8080' });
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillRect(0, 0, WIDTH, 64);
 
-  for (let i = 0; i < player.maxHp; i++) {
-    ctx.fillStyle = '#000';
-    ctx.fillRect(18 + i * 26, 42, 24, 14);
-    ctx.fillStyle = i < player.hp ? (player.hp <= 1 ? '#ff3030' : '#40d040') : '#331';
-    ctx.fillRect(20 + i * 26, 44, 20, 10);
-  }
+  drawPanelText(ctx, { text: `${String(world.score).padStart(7, '0')}`, x: 20, y: 26, size: 18, color: '#ffd76a' });
+  drawBar(ctx, { x: 20, y: 36, width: 180, height: 12, ratio: player.hp / player.maxHp, color: player.hp / player.maxHp < 0.3 ? '#ff3030' : '#3fd04a' });
 
-  drawPanelText(ctx, { text: player.form === 'human' ? 'SPIRIT' : forms[player.form].label.toUpperCase(), x: 20, y: 78, size: 12, color: '#bdf' });
+  drawPanelText(ctx, { text: player.form === 'human' ? 'SPIRIT' : forms[player.form].label.toUpperCase(), x: 220, y: 26, size: 12, color: '#bdf' });
   for (let i = 0; i < MAX_POWER; i++) {
     const filled = player.form !== 'human' || i < player.power;
-    ctx.fillStyle = '#000';
-    ctx.beginPath();
-    ctx.arc(30 + i * 24, 92, 10, 0, Math.PI * 2);
-    ctx.fill();
-    if (filled) {
-      ctx.fillStyle = player.form === 'human' ? '#8cd4ff' : '#ffd76a';
-      ctx.shadowColor = ctx.fillStyle;
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.arc(30 + i * 24, 92, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-    }
+    ctx.globalAlpha = filled ? 1 : 0.25;
+    drawSprite(ctx, { sheet: 'orb', frame: filled ? pickFrame({ frames: [0, 1, 2, 3, 4, 5, 6], fps: 8, time: world.time + i * 0.3 }) : 4, x: 232 + i * 28, y: 44, scale: 1.4 });
+    ctx.globalAlpha = 1;
   }
 
+  drawPanelText(ctx, { text: `STAGE ${world.stageIndex + 1}`, x: WIDTH / 2, y: 26, size: 16, align: 'center' });
   if (!isDefined(world.arenaX)) {
-    const progress = Math.min(1, world.cameraX / stage.length);
-    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-    ctx.fillRect(WIDTH / 2 - 100, 40, 200, 6);
-    ctx.fillStyle = '#a080ff';
-    ctx.fillRect(WIDTH / 2 - 100, 40, 200 * progress, 6);
+    drawBar(ctx, { x: WIDTH / 2 - 90, y: 36, width: 180, height: 6, ratio: world.cameraX / stage.length, color: '#a080ff', back: '#1a1030' });
   }
+
+  drawPanelText(ctx, { text: `LIVES x${Math.max(0, player.lives)}`, x: WIDTH - 20, y: 26, size: 16, align: 'right', color: '#ff8a8a' });
+  drawPanelText(ctx, { text: world.difficulty.label.toUpperCase(), x: WIDTH - 20, y: 48, size: 11, align: 'right', color: '#999' });
 
   const boss = world.boss;
-  if (isDefined(boss) && !boss.dead) {
-    const barWidth = 400;
-    const ratio = Math.max(0, boss.hp / boss.maxHp);
-    drawPanelText(ctx, { text: boss.name.toUpperCase(), x: WIDTH / 2, y: HEIGHT - 34, size: 14, align: 'center', color: '#ff9090' });
-    ctx.fillStyle = '#000';
-    ctx.fillRect(WIDTH / 2 - barWidth / 2 - 2, HEIGHT - 26, barWidth + 4, 14);
-    ctx.fillStyle = '#a01818';
-    ctx.fillRect(WIDTH / 2 - barWidth / 2, HEIGHT - 24, barWidth * ratio, 10);
+  if (isDefined(boss) && !boss.dead && !boss.entering) {
+    drawPanelText(ctx, { text: boss.name.toUpperCase(), x: WIDTH / 2, y: HEIGHT - 32, size: 14, align: 'center', color: '#ff9090' });
+    drawBar(ctx, { x: WIDTH / 2 - 200, y: HEIGHT - 24, width: 400, height: 10, ratio: boss.hp / boss.maxHp, color: '#c02020' });
   }
 
-  if (player.form !== 'human' && world.time - (world.transformedAt ?? -99) < 5 && world.time % 1 < 0.75) {
-    drawPanelText(ctx, { text: 'Punch: ranged power · Kick: beast move', x: WIDTH / 2, y: 120, size: 14, align: 'center', color: '#ffd76a' });
+  if (player.form !== 'human' && world.time - (world.transformedAt ?? -99) < 6 && world.time % 1 < 0.75) {
+    drawPanelText(ctx, { text: 'PUNCH: POWER SHOT   KICK: BEAST MOVE', x: WIDTH / 2, y: 100, size: 14, align: 'center', color: '#ffd76a' });
   }
 }

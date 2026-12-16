@@ -3,17 +3,17 @@ import { damageEnemy, getHurtbox } from '../combat.js';
 import { createProjectile } from '../projectiles.js';
 import { spawnBurst, spawnRing } from '../particles.js';
 import { doRectsOverlap, isDefined } from '../util.js';
-import { forms } from './forms.js';
 
+// Hitboxes are generous on purpose: the Altered Beast feel is about crowds of enemies being bashed aside.
 const meleeMoves = {
-  punch: { duration: 0.28, active: [0.08, 0.18], box: { x: 14, y: -112, w: 62, h: 28 } },
-  kick: { duration: 0.36, active: [0.1, 0.24], box: { x: 12, y: -84, w: 76, h: 40 } },
-  crouchKick: { duration: 0.32, active: [0.08, 0.22], box: { x: 12, y: -42, w: 80, h: 34 } },
-  jumpKick: { duration: 0.55, active: [0.05, 0.5], box: { x: 0, y: -66, w: 66, h: 56 } },
+  punch: { duration: 0.3, active: [0.06, 0.2], box: { x: 6, y: -110, w: 96, h: 56 } },
+  kick: { duration: 0.36, active: [0.08, 0.26], box: { x: 4, y: -96, w: 104, h: 70 } },
+  crouchKick: { duration: 0.32, active: [0.06, 0.24], box: { x: 4, y: -54, w: 104, h: 54 } },
+  jumpKick: { duration: 0.55, active: [0.04, 0.5], box: { x: -10, y: -90, w: 100, h: 90 } },
 };
 
 function getMeleeDamage(player) {
-  return player.form === 'human' ? 1 + player.power * 0.5 : 3;
+  return player.form === 'human' ? 1 + player.power * 0.6 : 3;
 }
 
 export function getAllTargets(world) {
@@ -35,12 +35,11 @@ export function updateMelee(world, dt) {
     return;
   }
   if (attack.timer < attack.active[0] || attack.timer > attack.active[1]) return;
-  const scale = forms[player.form].scale;
   const box = {
-    x: player.facing === 1 ? player.x + attack.box.x * scale : player.x - (attack.box.x + attack.box.w) * scale,
-    y: player.y + attack.box.y * scale,
-    w: attack.box.w * scale,
-    h: attack.box.h * scale,
+    x: player.facing === 1 ? player.x + attack.box.x : player.x - (attack.box.x + attack.box.w),
+    y: player.y + attack.box.y,
+    w: attack.box.w,
+    h: attack.box.h,
   };
   for (const target of getAllTargets(world)) {
     if (attack.hit.has(target) || !doRectsOverlap(box, getHurtbox(target))) continue;
@@ -52,7 +51,7 @@ export function updateMelee(world, dt) {
 function launchFireball(world, { vy = 0, damage }) {
   const player = world.player;
   world.projectiles.push(
-    createProjectile({ kind: 'fireball', owner: 'player', x: player.x + player.facing * 40, y: player.y - 85, vx: player.facing * 640, vy, r: 15, damage, color: player.form === 'goldenWerewolf' ? '#ffd020' : '#ff7a10' }),
+    createProjectile({ kind: 'fireball', owner: 'player', x: player.x + player.facing * 40, y: player.y - 80, vx: player.facing * 640, vy, r: 18, damage, tint: player.form === 'goldenWerewolf' ? 'hue-rotate(30deg) brightness(1.4)' : undefined }),
   );
 }
 
@@ -77,7 +76,7 @@ const beastSpecials = {
   weredragon: {
     ranged: (world) => {
       const player = world.player;
-      world.projectiles.push(createProjectile({ kind: 'bolt', owner: 'player', x: player.x + player.facing * 50, y: player.y - 70, vx: player.facing * 850, vy: 0, r: 14, damage: 2.5, pierce: true, life: 1.2 }));
+      world.projectiles.push(createProjectile({ kind: 'bolt', owner: 'player', x: player.x + player.facing * 80, y: player.y - 30, vx: player.facing * 850, vy: 0, r: 14, damage: 2.5, pierce: true, life: 1.2 }));
       world.audio.play('zap');
       return 0.28;
     },
@@ -87,7 +86,7 @@ const beastSpecials = {
       return 0.9;
     },
   },
-  werebear: {
+  stoneGolem: {
     ranged: (world) => {
       const player = world.player;
       [-40, 0, 40].forEach((vy, index) => {
@@ -96,7 +95,7 @@ const beastSpecials = {
             kind: 'breath',
             owner: 'player',
             x: player.x + player.facing * 50,
-            y: player.y - 95,
+            y: player.y - 100,
             vx: player.facing * (300 + index * 30),
             vy,
             r: 14,
@@ -120,7 +119,7 @@ const beastSpecials = {
       return 0.3;
     },
   },
-  weretiger: {
+  hellBeast: {
     ranged: (world) => {
       const player = world.player;
       const originX = player.x;
@@ -129,7 +128,7 @@ const beastSpecials = {
         world.timers.push({
           delay: index * 0.09,
           run: () => {
-            world.projectiles.push(createProjectile({ kind: 'pillar', owner: 'player', x: originX + facing * offset, y: GROUND_Y - 55, vx: 0, vy: 0, r: 22, h: 110, damage: 3, pierce: true, life: 0.5 }));
+            world.projectiles.push(createProjectile({ kind: 'pillar', owner: 'player', x: originX + facing * offset, y: GROUND_Y - 70, vx: 0, vy: 0, r: 26, h: 140, damage: 3, pierce: true, life: 0.55 }));
             world.audio.play('fire');
           },
         });
@@ -166,18 +165,17 @@ export function updateSpecial(world, dt) {
   const special = player.special;
   if (!isDefined(special)) return;
   special.timer -= dt;
-  const scale = forms[player.form].scale;
   let box = getHurtbox(player);
   if (special.name === 'dash') {
     player.vx = player.facing * 760;
-    if (Math.random() < 0.8) spawnBurst(world, { x: player.x - player.facing * 20, y: player.y - 60 * scale, color: player.form === 'goldenWerewolf' ? '#ffe060' : '#ff8020', count: 2, speed: 80, gravity: -200, glow: true });
+    if (Math.random() < 0.8) spawnBurst(world, { x: player.x - player.facing * 20, y: player.y - 60, color: player.form === 'goldenWerewolf' ? '#ffe060' : '#ff8020', count: 2, speed: 80, gravity: -200, glow: true });
   } else if (special.name === 'aura') {
-    box = { x: player.x - 90, y: player.y - 150, w: 180, h: 170 };
+    box = { x: player.x - 110, y: player.y - 110, w: 220, h: 160 };
     special.tick -= dt;
     if (special.tick <= 0) {
       special.tick = 0.22;
       special.hit.clear();
-      spawnRing(world, { x: player.x, y: player.y - 70, color: '#8ef', radius: 100, life: 0.25 });
+      spawnRing(world, { x: player.x, y: player.y - 30, color: '#8ef', radius: 110, life: 0.25 });
     }
   } else if (special.name === 'spin' || special.name === 'uppercut') {
     if (special.name === 'uppercut') spawnBurst(world, { x: player.x, y: player.y - 50, color: '#ff6010', count: 2, speed: 60, gravity: -100, glow: true });

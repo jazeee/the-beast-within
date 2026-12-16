@@ -1,19 +1,20 @@
 import { GROUND_Y } from '../constants.js';
+import { drawSprite, pickFrame } from '../assets/sprite.js';
 import { createProjectile } from '../projectiles.js';
 import { spawnBurst } from '../particles.js';
-import { applyBossFlash, createBossBase, hurtPlayerOnTouch } from './base.js';
+import { createBossBase, hurtPlayerOnTouch } from './base.js';
 
-/** Burrowing worm that erupts beneath the player, then breathes fire while exposed. */
+/** Burrowing worm that erupts beneath the player (telegraphed by churning earth), then spits fire. */
 export function createCrocodileWorm({ arenaX }) {
   return createBossBase({
     name: 'Crocodile Worm',
-    hp: 60,
+    hp: 54,
     x: arenaX + 700,
     y: GROUND_Y,
-    w: 70,
-    h: 150,
+    w: 90,
+    h: 180,
     state: 'burrowed',
-    stateTimer: 1.5,
+    stateTimer: 2,
     rise: 0,
     facing: -1,
     fireTimer: 0,
@@ -30,18 +31,19 @@ export function createCrocodileWorm({ arenaX }) {
       this.stateTimer -= dt;
       if (this.state === 'burrowed') {
         this.rise = Math.max(0, this.rise - dt * 3);
-        this.x += (player.x - this.x) * Math.min(1, dt * 1.5);
+        this.x += (player.x - this.x) * Math.min(1, dt * 1.2);
         if (Math.random() < 0.4) spawnBurst(world, { x: this.x + (Math.random() - 0.5) * 60, y: GROUND_Y, color: '#6a3a1a', count: 1, speed: 120 });
         if (this.stateTimer <= 0) {
           this.state = 'erupt';
-          this.stateTimer = 0.5;
+          this.stateTimer = 0.9;
           world.audio.play('roar');
         }
       } else if (this.state === 'erupt') {
+        if (Math.random() < 0.7) spawnBurst(world, { x: this.x + (Math.random() - 0.5) * 80, y: GROUND_Y, color: '#ff7020', count: 2, speed: 200 });
         if (this.stateTimer <= 0) {
           this.state = 'exposed';
-          this.stateTimer = 3 - rage;
-          this.fireTimer = 0.6;
+          this.stateTimer = 3.4 - rage;
+          this.fireTimer = 0.8;
           this.facing = player.x < this.x ? -1 : 1;
           spawnBurst(world, { x: this.x, y: GROUND_Y, color: '#a05a2a', count: 30, speed: 400 });
           world.shake = 10;
@@ -51,73 +53,27 @@ export function createCrocodileWorm({ arenaX }) {
         this.facing = player.x < this.x ? -1 : 1;
         this.fireTimer -= dt;
         if (this.fireTimer <= 0) {
-          this.fireTimer = 0.9 - rage * 0.4;
-          world.projectiles.push(createProjectile({ kind: 'fireball', owner: 'enemy', x: this.x + this.facing * 50, y: this.y - 150, vx: this.facing * 340, vy: 140, gravity: 120, r: 13, damage: 1, bounces: 1, color: '#ff5010' }));
+          this.fireTimer = 1.2 - rage * 0.4;
+          world.projectiles.push(createProjectile({ kind: 'enemyFireball', owner: 'enemy', x: this.x + this.facing * 40, y: this.y - 160, vx: this.facing * 300, vy: 120, gravity: 120, r: 13, damage: 1, bounces: 1 }));
           world.audio.play('fire');
         }
         if (this.stateTimer <= 0) {
           this.state = 'burrowed';
-          this.stateTimer = 2 - rage * 0.8;
+          this.stateTimer = 2.4 - rage * 0.8;
         }
       }
-      if (this.rise > 0.3) hurtPlayerOnTouch(world, { box: { x: this.x - 40, y: this.y - 170 * this.rise, w: 80, h: 170 * this.rise }, fromX: this.x });
+      if (this.rise > 0.3) hurtPlayerOnTouch(world, { box: { x: this.x - 45, y: this.y - 180 * this.rise, w: 90, h: 180 * this.rise }, fromX: this.x });
     },
     draw(ctx) {
-      if (this.state === 'erupt') {
-        ctx.fillStyle = `rgba(255,${80 + Math.random() * 60},20,0.6)`;
+      if (this.state === 'erupt' || this.state === 'burrowed') {
+        ctx.fillStyle = this.state === 'erupt' ? `rgba(255,${80 + Math.random() * 60},20,0.7)` : 'rgba(60,30,10,0.6)';
         ctx.beginPath();
-        ctx.ellipse(this.x, GROUND_Y + 2, 60, 10, 0, 0, Math.PI * 2);
+        ctx.ellipse(this.x, GROUND_Y + 2, this.state === 'erupt' ? 70 : 40, 10, 0, 0, Math.PI * 2);
         ctx.fill();
       }
       if (this.rise <= 0.02) return;
-      ctx.save();
-      applyBossFlash(ctx, this);
-      ctx.beginPath();
-      ctx.rect(this.x - 200, 0, 400, GROUND_Y + 2);
-      ctx.clip();
-      const height = 180 * this.rise;
-      for (let segment = 0; segment < 7; segment++) {
-        const segmentY = this.y - (segment / 7) * height;
-        const sway = Math.sin(this.t * 3 - segment * 0.5) * 6 * segment;
-        ctx.fillStyle = segment % 2 ? '#6a4a1a' : '#8a6a2a';
-        ctx.beginPath();
-        ctx.ellipse(this.x + sway, segmentY, 40 - segment * 1.5, 18, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      const headY = this.y - height;
-      const headX = this.x + Math.sin(this.t * 3 - 3.5) * 40;
-      ctx.translate(headX, headY);
-      ctx.scale(this.facing, 1);
-      ctx.fillStyle = '#4a6a2a';
-      ctx.beginPath();
-      ctx.moveTo(-26, 10);
-      ctx.lineTo(-20, -24);
-      ctx.lineTo(70, -14);
-      ctx.lineTo(74, -2);
-      ctx.lineTo(10, 4);
-      ctx.fill();
-      const jaw = this.state === 'exposed' ? 10 + Math.sin(this.t * 10) * 6 : 2;
-      ctx.beginPath();
-      ctx.moveTo(-26, 10);
-      ctx.lineTo(70, jaw);
-      ctx.lineTo(64, jaw + 10);
-      ctx.lineTo(-20, 22);
-      ctx.fill();
-      ctx.fillStyle = '#fff';
-      for (let tooth = 0; tooth < 6; tooth++) {
-        ctx.beginPath();
-        ctx.moveTo(10 + tooth * 10, -2);
-        ctx.lineTo(14 + tooth * 10, 6);
-        ctx.lineTo(18 + tooth * 10, -2);
-        ctx.fill();
-      }
-      ctx.fillStyle = '#ffde00';
-      ctx.beginPath();
-      ctx.arc(0, -16, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#000';
-      ctx.fillRect(-1, -21, 3, 10);
-      ctx.restore();
+      const frame = this.rise < 1 ? Math.min(9, Math.floor(this.rise * 10)) : pickFrame({ frames: [10, 11, 12, 13, 14, 15, 14, 13, 12, 11], fps: 10, time: this.t });
+      drawSprite(ctx, { sheet: 'worm', frame, x: this.x, y: this.y, facing: this.facing, scale: 6, flash: this.hitFlash > 0.06, tint: 'hue-rotate(80deg) saturate(1.2)' });
     },
   });
 }

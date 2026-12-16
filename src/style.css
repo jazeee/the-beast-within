@@ -8,7 +8,7 @@ body {
   height: 100%;
   background: radial-gradient(circle at 50% 30%, #2a1a3a, #07040c 70%);
   color: #cbb8e0;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: Silkscreen, monospace;
 }
 
 main {
@@ -21,8 +21,6 @@ main {
 }
 
 canvas {
-  width: min(96vw, calc((100vh - 60px) * 16 / 9));
-  aspect-ratio: 16 / 9;
   border: 2px solid #4b2f63;
   border-radius: 6px;
   box-shadow: 0 0 40px #000, 0 0 80px #3a1d52;
@@ -46,4 +44,8 @@ kbd {
   background: #1c1027;
   font-family: monospace;
   font-size: 12px;
+}
+
+canvas {
+  image-rendering: pixelated;
 }

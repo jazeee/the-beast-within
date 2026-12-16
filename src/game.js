@@ -1,7 +1,7 @@
 import { GROUND_Y, WIDTH } from './constants.js';
 import { bossFactories } from './bosses/index.js';
 import { spawnEnemies, updateEnemies } from './enemies/manage.js';
-import { spawnBurst, updateParticles } from './particles.js';
+import { spawnEffect, updateParticles } from './particles.js';
 import { updatePickups } from './pickups.js';
 import { updatePlayer } from './player/update.js';
 import { updateProjectiles } from './projectiles.js';
@@ -29,20 +29,23 @@ function startBossSequence(world) {
   world.controlsLocked = true;
   setPhase(world, 'neff');
   world.enemies.forEach((enemy) => {
-    enemy.dead = true;
-    spawnBurst(world, { x: enemy.x, y: enemy.y - enemy.h / 2, color: '#a050ff', count: 10 });
+    // Banished orb carriers still pay out, so a player who never caught them can still transform.
+    if (enemy.carriesOrb) world.pickups.push({ kind: 'orb', x: enemy.x, y: enemy.y - 60, vy: -260, age: 0 });
+    spawnEffect(world, { sheet: 'death', frames: [0, 1, 2, 3, 4, 5, 6, 7, 8], fps: 18, x: enemy.x, y: enemy.y - enemy.h * 0.2, scale: 1.4 });
   });
+  world.enemies = [];
   world.projectiles = [];
-  world.audio.setSong(undefined);
+  world.audio.playMusic(undefined);
   world.audio.say('Welcome to your doom!', { pitch: 0.1, rate: 0.75 });
 }
 
 function updateBossFight(world, dt) {
   const boss = world.boss;
-  boss.t += dt;
+  const bossDt = dt * world.difficulty.tempo;
+  boss.t += bossDt;
   boss.hitFlash = Math.max(0, boss.hitFlash - dt);
   if (!boss.dead) {
-    boss.update(world, dt);
+    boss.update(world, bossDt);
     return;
   }
   if (world.phase === 'boss') {
@@ -50,6 +53,7 @@ function updateBossFight(world, dt) {
     world.audio.play('explode');
     world.projectiles = [];
     world.controlsLocked = true;
+    world.audio.playMusic(undefined);
   }
 }
 
@@ -90,7 +94,7 @@ export function updateWorld(world, dt) {
       if (world.phaseTimer > 2.2) {
         world.controlsLocked = false;
         player.riseProgress = 1;
-        world.audio.setSong(stage.song);
+        world.audio.playMusic(stage.music);
         setPhase(world, 'walk');
       }
       break;
@@ -100,22 +104,25 @@ export function updateWorld(world, dt) {
     case 'neff':
       player.vx = 0;
       if (world.phaseTimer > 3.2) {
-        world.boss = bossFactories[stage.boss]({ arenaX: world.arenaX });
+        const boss = bossFactories[stage.boss]({ arenaX: world.arenaX });
+        boss.hp = Math.round(boss.hp * world.difficulty.bossHp);
+        boss.maxHp = boss.hp;
+        world.boss = boss;
         world.flash = 0.8;
         world.audio.play('roar');
-        world.audio.setSong({ ...stage.song, tempo: stage.song.tempo + 20 });
+        world.audio.playMusic('boss');
         world.controlsLocked = false;
         setPhase(world, 'boss');
       }
       break;
     case 'bossDefeated': {
       const boss = world.boss;
-      if (world.phaseTimer < 2 && Math.random() < 0.5) {
-        spawnBurst(world, { x: boss.x + (Math.random() - 0.5) * 140, y: boss.y - Math.random() * boss.h, color: Math.random() < 0.5 ? '#ffb040' : '#fff', count: 12, speed: 260, glow: true });
+      if (world.phaseTimer < 2 && Math.random() < 0.12) {
+        spawnEffect(world, { sheet: 'explosion', frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], fps: 20, x: boss.x + (Math.random() - 0.5) * 140, y: boss.y - Math.random() * boss.h * 0.6, scale: 1 + Math.random() * 0.6, additive: true });
+        world.audio.play('enemyDie');
         world.shake = 6;
       }
       if (world.phaseTimer > 2.2 && world.phaseTimer - dt <= 2.2) {
-        world.audio.setSong(undefined);
         world.audio.play('stageClear');
         world.audio.say(world.stageIndex === 4 ? 'Noooo!' : 'Ha ha ha ha!', { pitch: 0.1, rate: 0.7 });
         player.form = 'human';
@@ -163,4 +170,9 @@ export function respawnPlayer(world) {
   player.x = world.cameraX + 200;
   player.y = forms[player.form].canFly ? GROUND_Y - 120 : GROUND_Y - 200;
   world.projectiles = world.projectiles.filter((projectile) => projectile.owner === 'player');
+  // Losing the beast form at the boss is what made the game feel unwinnable; restore it on respawn there.
+  if (isDefined(world.boss) && player.form === 'human') {
+    player.form = world.stage.beast;
+    player.power = 3;
+  }
 }

@@ -1,14 +1,15 @@
 import { createPlayer } from './player/create.js';
 import { stages } from './stages.js';
 
-export function createWorld({ audio, input, stageIndex, carry }) {
+export function createWorld({ audio, input, stageIndex, carry, difficulty }) {
   const stage = stages[stageIndex];
   return {
     audio,
     input,
     stage,
     stageIndex,
-    player: createPlayer({ x: 160, lives: carry?.lives ?? 3 }),
+    difficulty,
+    player: createPlayer({ x: 160, lives: carry?.lives ?? difficulty.lives, maxHp: difficulty.maxHp }),
     score: carry?.score ?? 0,
     cameraX: 0,
     enemies: [],
@@ -28,6 +29,5 @@ export function createWorld({ audio, input, stageIndex, carry }) {
     flash: 0,
     time: 0,
     controlsLocked: true,
-    banner: undefined,
   };
 }

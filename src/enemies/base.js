@@ -10,7 +10,7 @@ export function createEnemyBase(spec) {
     y: GROUND_Y,
     vx: 0,
     vy: 0,
-    w: 34,
+    w: 40,
     h: 100,
     hp: 2,
     score: 100,
@@ -23,8 +23,4 @@ export function createEnemyBase(spec) {
     bloodColor: '#8a1010',
     ...spec,
   };
-}
-
-export function applyFlash(ctx, enemy) {
-  if (enemy.hitFlash > 0) ctx.filter = 'brightness(3) saturate(0)';
 }

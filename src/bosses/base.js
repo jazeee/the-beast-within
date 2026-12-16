@@ -2,7 +2,7 @@ import { getHurtbox, hurtPlayer } from '../combat.js';
 import { doRectsOverlap } from '../util.js';
 
 /**
- * Creates the fields every boss shares. The boss itself is the hittable target; x/y are its weak point's bottom centre.
+ * Creates the fields every boss shares. The boss itself is the hittable target; x/y are its bottom centre.
  * @param {object} spec boss-specific fields (name, hp, update, draw...)
  * @returns {object} boss
  */
@@ -19,7 +19,6 @@ export function createBossBase(spec) {
       return this.dead || this.entering ? [] : [this];
     },
     ...spec,
-    maxHp: spec.hp,
   };
 }
 
@@ -27,6 +26,16 @@ export function hurtPlayerOnTouch(world, { box, damage = 1, fromX }) {
   if (doRectsOverlap(box, getHurtbox(world.player))) hurtPlayer(world, { damage, fromX });
 }
 
-export function applyBossFlash(ctx, boss) {
-  if (boss.hitFlash > 0) ctx.filter = 'brightness(2.5) saturate(0.3)';
+/** Draws a pulsing warning marker so big attacks are telegraphed before they land. */
+export function drawWarning(ctx, { x, y, t }) {
+  ctx.save();
+  ctx.globalAlpha = 0.6 + Math.sin(t * 30) * 0.4;
+  ctx.fillStyle = '#ff3030';
+  ctx.font = '28px Silkscreen, monospace';
+  ctx.textAlign = 'center';
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 4;
+  ctx.strokeText('!', x, y);
+  ctx.fillText('!', x, y);
+  ctx.restore();
 }

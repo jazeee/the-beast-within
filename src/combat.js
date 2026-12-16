@@ -1,4 +1,4 @@
-import { spawnBurst, spawnText } from './particles.js';
+import { spawnBurst, spawnEffect, spawnText } from './particles.js';
 import { isDefined } from './util.js';
 
 export function getHurtbox(entity) {
@@ -11,42 +11,41 @@ export function getHurtbox(entity) {
  * @param {{ target: object, damage: number, knockback?: number, fromX: number }} hit
  * @returns {boolean} whether the hit landed
  */
-export function damageEnemy(world, { target, damage, knockback = 160, fromX }) {
+export function damageEnemy(world, { target, damage, knockback = 220, fromX }) {
   if (target.dead || target.invulnerable?.() || target.hitFlash > 0.05) return false;
   target.hp -= damage;
-  target.hitFlash = 0.15;
+  target.hitFlash = 0.12;
   const direction = Math.sign(target.x - fromX) || 1;
   if (!target.isBoss) target.vx = direction * knockback;
   const box = getHurtbox(target);
-  spawnBurst(world, { x: box.x + box.w / 2, y: box.y + box.h * 0.4, color: target.bloodColor ?? '#ffe08a', count: 8, speed: 200 });
-  world.audio.play(target.isBoss ? 'bossHit' : 'hit');
-  world.shake = Math.max(world.shake, target.isBoss ? 4 : 2);
-  world.hitStop = Math.max(world.hitStop, 0.04);
+  const hitX = box.x + box.w / 2 - direction * box.w * 0.3;
+  spawnEffect(world, { sheet: 'impact', frames: [0, 1, 2, 3], fps: 20, x: hitX, y: box.y + box.h * 0.4, scale: 4, additive: true });
+  spawnBurst(world, { x: hitX, y: box.y + box.h * 0.4, color: target.bloodColor ?? '#ffe08a', count: 6, speed: 200, size: 5 });
+  world.audio.play(target.isBoss ? 'bossHit' : 'punch');
+  world.shake = Math.max(world.shake, target.isBoss ? 4 : 3);
+  world.hitStop = Math.max(world.hitStop, 0.05);
   if (target.hp <= 0) {
     target.dead = true;
     target.onDeath?.(world);
     world.score += target.score;
-    spawnText(world, { x: box.x + box.w / 2, y: box.y - 10, text: `${target.score}`, color: '#ffd76a' });
-    if (!target.isBoss) {
-      world.audio.play('enemyDie');
-      spawnBurst(world, { x: box.x + box.w / 2, y: box.y + box.h / 2, color: target.bloodColor ?? '#ffe08a', count: 20, speed: 280, size: 6 });
-    }
+    spawnText(world, { x: box.x + box.w / 2, y: box.y - 10, text: `${target.score}`, color: '#ffd76a', size: 16 });
+    if (!target.isBoss) world.audio.play('enemyDie');
   }
   return true;
 }
 
 export function hurtPlayer(world, { damage, fromX }) {
   const player = world.player;
-  if (player.invulnTimer > 0 || player.dead || isDefined(world.transform)) return false;
+  if (player.invulnTimer > 0 || player.dead || isDefined(world.transform) || world.controlsLocked) return false;
   player.hp -= damage;
-  player.invulnTimer = 1.2;
+  player.invulnTimer = world.difficulty.invuln;
   player.hurtTimer = 0.35;
   player.attack = undefined;
   player.vx = (Math.sign(player.x - fromX) || -player.facing) * 260;
   if (!player.isFlying) player.vy = -300;
   world.audio.play('hurt');
-  world.shake = Math.max(world.shake, 6);
-  spawnBurst(world, { x: player.x, y: player.y - 60, color: '#ff4040', count: 14 });
+  world.shake = Math.max(world.shake, 7);
+  spawnBurst(world, { x: player.x, y: player.y - 60, color: '#ff4040', count: 12, size: 5 });
   if (player.hp <= 0) player.dead = true;
   return true;
 }

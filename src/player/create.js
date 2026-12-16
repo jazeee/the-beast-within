@@ -1,6 +1,6 @@
 import { GROUND_Y } from '../constants.js';
 
-export function createPlayer({ x, lives = 3, score = 0 }) {
+export function createPlayer({ x, lives, maxHp }) {
   return {
     x,
     y: GROUND_Y,
@@ -9,10 +9,9 @@ export function createPlayer({ x, lives = 3, score = 0 }) {
     w: 34,
     h: 108,
     facing: 1,
-    hp: 5,
-    maxHp: 5,
+    hp: maxHp,
+    maxHp,
     lives,
-    score,
     power: 0,
     form: 'human',
     onGround: true,
