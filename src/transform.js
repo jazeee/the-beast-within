@@ -1,6 +1,7 @@
 import { GROUND_Y } from './constants.js';
 import { spawnBurst, spawnEffect, spawnRing, spawnText } from './particles.js';
 import { forms } from './player/forms.js';
+import { stages } from './stages.js';
 
 export function beginTransform(world) {
   world.transform = { timer: 0, done: false };
@@ -9,6 +10,31 @@ export function beginTransform(world) {
   });
   world.projectiles = world.projectiles.filter((projectile) => projectile.owner === 'player');
   world.audio.play('transform');
+}
+
+/**
+ * Cycles to the next beast form unlocked so far (one per stage reached).
+ * @param {object} world
+ */
+export function switchBeast(world) {
+  const player = world.player;
+  const unlocked = stages.slice(0, world.stageIndex + 1).map((stage) => stage.beast);
+  if (player.form === 'human' || unlocked.length < 2) {
+    spawnText(world, { x: player.x, y: player.y - 150, text: player.form === 'human' ? 'TRANSFORM FIRST' : 'NO OTHER BEASTS YET', color: '#bbb', size: 14 });
+    return;
+  }
+  const wasFlying = Boolean(forms[player.form].canFly);
+  player.form = unlocked[(unlocked.indexOf(player.form) + 1) % unlocked.length];
+  player.special = undefined;
+  player.attack = undefined;
+  player.cooldown = 0.3;
+  if (forms[player.form].canFly && !wasFlying) player.y = GROUND_Y - 120;
+  if (!forms[player.form].canFly && wasFlying) player.vy = 0;
+  world.transformedAt = world.time;
+  world.flash = 0.35;
+  spawnRing(world, { x: player.x, y: player.y - 60, color: '#bdf', radius: 120, life: 0.4 });
+  spawnText(world, { x: player.x, y: player.y - 160, text: forms[player.form].label.toUpperCase(), color: '#ffd76a', size: 22 });
+  world.audio.play('transform', { volume: 0.6, rate: 1.4 });
 }
 
 export function updateTransform(world, dt) {

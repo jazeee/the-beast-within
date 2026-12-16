@@ -2,9 +2,12 @@ import { GRAVITY, GROUND_Y } from '../constants.js';
 import { clamp, isDefined } from '../util.js';
 import { forms } from './forms.js';
 import { startMelee, updateMelee, updateSpecial, useBeastSpecial } from './attacks.js';
+import { switchBeast } from '../transform.js';
 
 export function updatePlayer(world, dt) {
   const { player, input } = world;
+  const canControl = player.hurtTimer <= 0 && !player.dead && !world.controlsLocked;
+  if (canControl && input.wasPressed('switchBeast')) switchBeast(world);
   const form = forms[player.form];
   player.animTime += dt;
   player.invulnTimer = Math.max(0, player.invulnTimer - dt);
@@ -16,7 +19,6 @@ export function updatePlayer(world, dt) {
   player.h = player.crouching ? form.body.crouchH : form.body.h;
   player.w = form.body.w;
 
-  const canControl = player.hurtTimer <= 0 && !player.dead && !world.controlsLocked;
   const isBusy = isDefined(player.attack) && player.attack.name !== 'jumpKick';
   const isDashing = player.special?.name === 'dash';
   let moveX = 0;

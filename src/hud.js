@@ -60,6 +60,7 @@ export function drawHud(ctx, world) {
   }
 
   if (player.form !== 'human' && world.time - (world.transformedAt ?? -99) < 6 && world.time % 1 < 0.75) {
-    drawPanelText(ctx, { text: 'PUNCH: POWER SHOT   KICK: BEAST MOVE', x: WIDTH / 2, y: 100, size: 14, align: 'center', color: '#ffd76a' });
+    const canSwitch = world.stageIndex > 0;
+    drawPanelText(ctx, { text: `CTRL: POWER SHOT   SHIFT: BEAST MOVE${canSwitch ? '   B: SWITCH BEAST' : ''}`, x: WIDTH / 2, y: 100, size: 14, align: 'center', color: '#ffd76a' });
   }
 }

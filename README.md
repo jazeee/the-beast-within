@@ -1,6 +1,6 @@
 # The Beast Within
 
-A browser beat-'em-up in the spirit of Sega's *Altered Beast*, drawn with CC0/CC-BY pixel art (see [CREDITS.md](CREDITS.md)).
+A side-scrolling browser beat-'em-up drawn with CC0/CC-BY pixel art (see [CREDITS.md](CREDITS.md)).
 
 Zeus raises you from the grave to rescue Athena from the sorcerer Neff. Kill the glowing white wolves to collect Spirit Balls. Each one makes you stronger, and the third one transforms you into that stage's beast.
 
@@ -37,9 +37,12 @@ On every difficulty: Game Over lets you continue from the current stage, dying d
 | Move | ← → / A D | D-pad / stick |
 | Jump (fly up as dragon) | Space / ↑ / W | A |
 | Crouch (fly down) | ↓ / S | D-pad down |
-| Punch, or the beast's power shot | J / Z | X |
-| Kick (crouch / jump kick), or the beast's move | K / X | B / Y |
+| Punch, or the beast's power shot | Ctrl / J / Z | X |
+| Kick (crouch / jump kick), or the beast's move | Shift / K / X | B / Y |
+| Switch beast | B | LB / RB |
 | Pause / Mute | P / M | Start / Select |
+
+Each stage you reach unlocks its beast. Once you have transformed, **B** cycles through every beast unlocked so far, so from stage 2 onward you can swap between, say, the Werewolf's fireballs and the Weredragon's flight.
 
 ## Stages
 

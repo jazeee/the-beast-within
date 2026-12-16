@@ -4,8 +4,9 @@ const keyBindings = {
   up: ['ArrowUp', 'KeyW'],
   down: ['ArrowDown', 'KeyS'],
   jump: ['Space', 'ArrowUp', 'KeyW'],
-  punch: ['KeyJ', 'KeyZ'],
-  kick: ['KeyK', 'KeyX'],
+  punch: ['ControlLeft', 'ControlRight', 'KeyJ', 'KeyZ'],
+  kick: ['ShiftLeft', 'ShiftRight', 'KeyK', 'KeyX'],
+  switchBeast: ['KeyB'],
   start: ['Enter', 'Space'],
   pause: ['KeyP', 'Escape'],
   mute: ['KeyM'],
@@ -19,6 +20,7 @@ const padBindings = {
   jump: [0, 12],
   punch: [2],
   kick: [1, 3],
+  switchBeast: [4, 5],
   start: [9, 0],
   pause: [9],
   mute: [8],
@@ -32,7 +34,8 @@ export function createInput(target) {
   const listeners = [];
 
   target.addEventListener('keydown', (event) => {
-    const isBound = Object.values(keyBindings).some((codes) => codes.includes(event.code));
+    // Ctrl is the punch button, so block browser shortcuts like Ctrl+D while playing.
+    const isBound = event.ctrlKey || Object.values(keyBindings).some((codes) => codes.includes(event.code));
     if (isBound) event.preventDefault();
     if (!keysDown.has(event.code)) keysPressed.add(event.code);
     keysDown.add(event.code);
