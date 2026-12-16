@@ -4,7 +4,7 @@ import { createProjectile } from '../projectiles.js';
 import { spawnBurst, spawnRing } from '../particles.js';
 import { doRectsOverlap, isDefined } from '../util.js';
 
-// Hitboxes are generous on purpose: the Altered Beast feel is about crowds of enemies being bashed aside.
+// Hitboxes are generous on purpose: the genre is about crowds of enemies being bashed aside.
 const meleeMoves = {
   punch: { duration: 0.3, active: [0.06, 0.2], box: { x: 6, y: -110, w: 96, h: 56 } },
   kick: { duration: 0.36, active: [0.08, 0.26], box: { x: 4, y: -96, w: 104, h: 70 } },

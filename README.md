@@ -1,4 +1,4 @@
-# Altered States
+# The Beast Within
 
 A browser beat-'em-up in the spirit of Sega's *Altered Beast*, drawn with CC0/CC-BY pixel art (see [CREDITS.md](CREDITS.md)).
 

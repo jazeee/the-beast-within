@@ -11,7 +11,7 @@ function drawTitleLogo(ctx, { time, y }) {
   ctx.scale(pulse, pulse);
   ctx.shadowColor = '#b050ff';
   ctx.shadowBlur = 30;
-  drawPanelText(ctx, { text: 'Altered States', x: 0, y: 0, size: 104, align: 'center', color: '#ffd76a', font: TITLE_FONT });
+  drawPanelText(ctx, { text: 'The Beast Within', x: 0, y: 0, size: 104, align: 'center', color: '#ffd76a', font: TITLE_FONT });
   ctx.restore();
 }
 

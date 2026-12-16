@@ -23,8 +23,8 @@ canvas.focus();
 input.onAnyKey(() => audio.unlock());
 canvas.addEventListener('pointerdown', () => audio.unlock());
 
-const highScoreKey = 'altered-states-high-score';
-const difficultyKey = 'altered-states-difficulty';
+const highScoreKey = 'the-beast-within-high-score';
+const difficultyKey = 'the-beast-within-difficulty';
 const app = {
   screen: 'title',
   time: 0,
@@ -180,4 +180,4 @@ Promise.all([loadArt((progress) => (app.loading = progress)), document.fonts.loa
 });
 
 // Exposed for debugging and automated smoke tests.
-window.alteredStates = { app, stages, startStage, difficulties };
+window.beastWithin = { app, stages, startStage, difficulties };
