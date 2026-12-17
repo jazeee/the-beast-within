@@ -191,7 +191,8 @@ def build_sprites():
     copy('magic', 'spritesheets/Dark-Bolt.png', 'fx/dark-bolt.png')
     for name, count in [('fx/explosion.png', 12), ('fx/enemy-fireball.png', 3), ('fx/skull.png', 4), ('fx/orb.png', 7), ('fx/breath-fire.png', 5)]:
         print(name, 'cell width', regrid(name, count))
-    blue = {(0, 0, 255)}
+    # Redshrike-style sheets mark unused cells and labels with solid blue or purple boxes.
+    blue = {(0, 0, 255), (128, 0, 255), (64, 0, 128)}
     for name in ['wartaur', 'golem', 'frogman', 'blatty', 'andromalius', 'spitsnail', 'worm', 'minotaur']:
         clear_colors(os.path.join(CACHE, f'{name}.png'), f'sprites/{name}.png', blue)
 

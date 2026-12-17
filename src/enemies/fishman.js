@@ -29,7 +29,7 @@ export function createFishman({ x }) {
       }
     },
     draw(ctx) {
-      const frames = this.attackTimer > 0 ? [12, 13, 14, 15] : Math.abs(this.vx) > 5 ? [24, 25, 26, 27] : [0, 1, 2, 3];
+      const frames = this.attackTimer > 0 ? [6, 7, 8, 9] : Math.abs(this.vx) > 5 ? [12, 13, 14, 15] : [0, 1];
       drawSprite(ctx, { sheet: 'frogman', frame: pickFrame({ frames, fps: 8, time: this.animTime }), x: this.x, y: this.y, facing: this.facing, scale: 2.5, flash: this.hitFlash > 0.06 });
     },
   });

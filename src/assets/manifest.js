@@ -18,7 +18,7 @@ export const sheets = {
   blatty: { file: 'sprites/blatty.png', frame: [64, 64], anchor: [32, 28], facesRight: false },
   octopus: { file: 'sprites/octopus.png', frame: [28, 37], anchor: [15, 34], facesRight: false },
   jumper: { file: 'sprites/jumper.png', frame: [47, 32], anchor: [24, 20], facesRight: false },
-  frogman: { file: 'sprites/frogman.png', frame: [40, 40], anchor: [28, 40], facesRight: false },
+  frogman: { file: 'sprites/frogman.png', frame: [80, 40], anchor: [36, 40], facesRight: false },
   fish: { file: 'sprites/fish.png', frame: [54, 49], anchor: [27, 24], facesRight: false },
   burningGhoul: { file: 'sprites/burning-ghoul.png', frame: [57, 60], anchor: [24, 60], facesRight: false },
   hellHound: { file: 'sprites/hell-hound.png', frame: [67, 32], anchor: [35, 32], facesRight: false },
