@@ -36,7 +36,7 @@ function startBossSequence(world) {
   world.enemies = [];
   world.projectiles = [];
   world.audio.playMusic(undefined);
-  world.audio.say('Welcome to your doom!', { pitch: 0.1, rate: 0.75 });
+  world.audio.say('doom');
 }
 
 function updateBossFight(world, dt) {
@@ -93,6 +93,7 @@ export function updateWorld(world, dt) {
   switch (world.phase) {
     case 'intro':
       if (world.stageIndex === 0) player.riseProgress = Math.min(1, world.phaseTimer / 1.6);
+      if (world.stageIndex === 0 && world.phaseTimer >= 0.3 && world.phaseTimer - dt < 0.3) world.audio.say('rise');
       if (world.phaseTimer > 2.2) {
         world.controlsLocked = false;
         player.riseProgress = 1;
@@ -126,7 +127,9 @@ export function updateWorld(world, dt) {
       }
       if (world.phaseTimer > 2.2 && world.phaseTimer - dt <= 2.2) {
         world.audio.play('stageClear');
-        world.audio.say(world.stageIndex === 4 ? 'Noooo!' : 'Ha ha ha ha!', { pitch: 0.1, rate: 0.7 });
+        // Neff speaks first; the announcer follows once he has finished.
+        if (world.stageIndex < 4) world.timers.push({ delay: 2, run: () => world.audio.say('stageClear') });
+        world.audio.say(world.stageIndex === 4 ? 'neffDefeated' : 'taunt');
         player.form = 'human';
         player.power = 0;
         player.isFlying = false;

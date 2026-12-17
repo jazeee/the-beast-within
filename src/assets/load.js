@@ -1,4 +1,4 @@
-import { images, sheets, sounds, music } from './manifest.js';
+import { images, sheets, sounds, music, voices } from './manifest.js';
 
 const base = `${import.meta.env.BASE_URL}media/`;
 
@@ -40,15 +40,17 @@ export async function loadArt(onProgress) {
 }
 
 /**
- * Fetches and decodes every sound effect and music track.
+ * Fetches and decodes every sound effect, music track and voice line.
  * @param {AudioContext} context
- * @returns {Promise<{ sfx: Record<string, AudioBuffer>, music: Record<string, AudioBuffer> }>}
+ * @returns {Promise<{ sfx: Record<string, AudioBuffer>, music: Record<string, AudioBuffer>, voice: Record<string, AudioBuffer> }>}
  */
 export async function loadAudio(context) {
   const decode = async (file) => context.decodeAudioData(await (await fetch(base + file)).arrayBuffer());
-  const [sfxBuffers, musicBuffers] = await Promise.all([Promise.all(sounds.map((name) => decode(`audio/sfx-${name}.mp3`))), Promise.all(music.map((name) => decode(`audio/music-${name}.mp3`)))]);
+  const decodeAll = (names, prefix) => Promise.all(names.map((name) => decode(`audio/${prefix}-${name}.mp3`)));
+  const [sfxBuffers, musicBuffers, voiceBuffers] = await Promise.all([decodeAll(sounds, 'sfx'), decodeAll(music, 'music'), decodeAll(voices, 'voice')]);
   return {
     sfx: Object.fromEntries(sounds.map((name, index) => [name, sfxBuffers[index]])),
     music: Object.fromEntries(music.map((name, index) => [name, musicBuffers[index]])),
+    voice: Object.fromEntries(voices.map((name, index) => [name, voiceBuffers[index]])),
   };
 }

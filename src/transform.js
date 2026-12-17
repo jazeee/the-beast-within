@@ -10,6 +10,7 @@ export function beginTransform(world) {
   });
   world.projectiles = world.projectiles.filter((projectile) => projectile.owner === 'player');
   world.audio.play('transform');
+  world.audio.say('transform');
 }
 
 /**
@@ -36,6 +37,7 @@ export function switchBeast(world) {
   spawnRing(world, { x: player.x, y: player.y - 60, color: '#bdf', radius: 120, life: 0.4 });
   spawnText(world, { x: player.x, y: player.y - 160, text: forms[player.form].label.toUpperCase(), color: '#ffd76a', size: 22 });
   world.audio.play('transform', { volume: 0.6, rate: 1.4 });
+  world.audio.say(player.form);
 }
 
 export function updateTransform(world, dt) {
@@ -60,6 +62,7 @@ export function updateTransform(world, dt) {
     spawnText(world, { x: player.x, y: player.y - 160, text: forms[player.form].label.toUpperCase(), color: '#ffd76a', size: 28 });
     if (forms[player.form].canFly) player.y = GROUND_Y - 120;
     world.audio.play('roar');
+    world.audio.say(player.form);
   }
   if (transform.timer >= 3) world.transform = undefined;
 }

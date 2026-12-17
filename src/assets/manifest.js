@@ -6,8 +6,8 @@ export const sheets = {
   hero: { file: 'sprites/hero.png', frame: [82, 60], anchor: [40, 60], facesRight: true },
   wartaur: { file: 'sprites/wartaur.png', frame: [80, 80], anchor: [50, 80], facesRight: false },
   golem: { file: 'sprites/golem.png', frame: [64, 72], anchor: [41, 72], facesRight: false },
-  hellBeastIdle: { file: 'sprites/hell-beast-idle.png', frame: [55, 67], anchor: [29, 67], facesRight: true },
-  hellBeastBreath: { file: 'sprites/hell-beast-breath.png', frame: [64, 64], anchor: [34, 64], facesRight: true },
+  hellBeastIdle: { file: 'sprites/hell-beast-idle.png', frame: [55, 67], anchor: [29, 67], facesRight: false },
+  hellBeastBreath: { file: 'sprites/hell-beast-breath.png', frame: [64, 64], anchor: [34, 64], facesRight: false },
   dragon: { file: 'sprites/dragon.png', frame: [192, 176], anchor: [95, 100], facesRight: false },
   minotaur: { file: 'sprites/minotaur.png', frame: [48, 48], anchor: [26, 48], facesRight: false },
   skeleton: { file: 'sprites/skeleton.png', frame: [44, 52], anchor: [22, 52], facesRight: false },
@@ -83,6 +83,11 @@ export const images = {
 export const sounds = [
   'punch', 'swing', 'hit', 'enemyDie', 'hurt', 'jump', 'orb', 'powerUp', 'transform', 'fire', 'zap',
   'bossHit', 'explode', 'roar', 'stageClear', 'gameOver', 'select', 'move', 'pause',
+];
+
+export const voices = [
+  'powerUp', 'transform', 'rise', 'werewolf', 'weredragon', 'stoneGolem', 'hellBeast', 'goldenWerewolf',
+  'stageClear', 'gameOver', 'victory', 'doom', 'taunt', 'neffDefeated',
 ];
 
 export const music = ['title', 'stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'boss', 'ending'];

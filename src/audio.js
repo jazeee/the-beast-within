@@ -11,6 +11,8 @@ export function createAudio() {
   let muted = false;
   let current;
   let wantedTrack;
+  let voiceGain;
+  let speaking;
 
   function startTrack(name) {
     if (isDefined(current)) {
@@ -47,6 +49,9 @@ export function createAudio() {
       sfxGain = context.createGain();
       sfxGain.gain.value = 0.7;
       sfxGain.connect(master);
+      voiceGain = context.createGain();
+      voiceGain.gain.value = 1;
+      voiceGain.connect(master);
       loading = loadAudio(context).then((loaded) => {
         buffers = loaded;
         if (isDefined(wantedTrack)) startTrack(wantedTrack);
@@ -77,16 +82,21 @@ export function createAudio() {
     toggleMute: () => {
       muted = !muted;
       if (isDefined(master)) master.gain.setTargetAtTime(muted ? 0 : 0.8, context.currentTime, 0.05);
-      if (muted) window.speechSynthesis?.cancel();
       return muted;
     },
-    say: (text, { pitch = 0.3, rate = 0.8 } = {}) => {
-      if (muted || !('speechSynthesis' in window)) return;
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.pitch = pitch;
-      utterance.rate = rate;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utterance);
+    /** Plays a pre-rendered voice line, cutting off any line still speaking and ducking the music under it. */
+    say: (name) => {
+      if (!isDefined(buffers) || muted) return;
+      speaking?.stop();
+      const source = context.createBufferSource();
+      source.buffer = buffers.voice[name];
+      source.connect(voiceGain);
+      source.start();
+      musicGain.gain.setTargetAtTime(0.18, context.currentTime, 0.05);
+      source.onended = () => {
+        if (speaking === source) musicGain.gain.setTargetAtTime(0.45, context.currentTime, 0.3);
+      };
+      speaking = source;
     },
   };
 }

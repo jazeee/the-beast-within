@@ -110,7 +110,19 @@ function drawBeast(ctx, player, { flash }) {
 function drawDragon(ctx, player, { flash }) {
   drawSprite(ctx, { sheet: 'dragon', frame: pickFrame({ frames: [0, 1, 2, 3, 4, 5, 6, 7, 8], fps: 12, time: player.animTime }), x: player.x, y: player.y - 30, facing: player.facing, scale: forms.weredragon.scale, flash });
   if (player.special?.name === 'aura') {
-    drawSprite(ctx, { sheet: 'electroShock', frame: pickFrame({ frames: [0, 1, 2, 3, 4, 5, 6, 7, 8], fps: 18, time: player.animTime }), x: player.x, y: player.y - 30, scale: 2 });
+    // A storm of shrieking skulls circling the dragon.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const glow = ctx.createRadialGradient(player.x, player.y - 30, 10, player.x, player.y - 30, 130);
+    glow.addColorStop(0, 'rgba(90,20,140,0.4)');
+    glow.addColorStop(1, 'rgba(30,0,60,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(player.x - 130, player.y - 160, 260, 260);
+    ctx.restore();
+    for (let i = 0; i < 6; i++) {
+      const angle = player.animTime * 7 + (i / 6) * Math.PI * 2;
+      drawSprite(ctx, { sheet: 'skull', frame: i % 4, x: player.x + Math.cos(angle) * 100, y: player.y - 30 + Math.sin(angle) * 60, facing: Math.sin(angle) > 0 ? 1 : -1, scale: 0.5, alpha: 0.85, tint: 'grayscale(1) sepia(1) hue-rotate(220deg) saturate(4) brightness(0.6) contrast(1.3)' });
+    }
   }
 }
 

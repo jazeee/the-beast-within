@@ -170,8 +170,9 @@ const beastSpecials = {
   weredragon: {
     ranged: (world) => {
       const player = world.player;
-      world.projectiles.push(createProjectile({ kind: 'bolt', owner: 'player', x: player.x + player.facing * 80, y: player.y - 30, vx: player.facing * 850, vy: 0, r: 14, damage: 2.5, pierce: true, life: 1.2 }));
-      world.audio.play('zap');
+      const aim = world.input.isDown('up') ? -300 : world.input.isDown('down') ? 300 : 0;
+      world.projectiles.push(createProjectile({ kind: 'soulSkull', owner: 'player', x: player.x + player.facing * 80, y: player.y - 30, vx: player.facing * 720, vy: aim, r: 20, damage: 2.5, pierce: true, life: 1.3, trail: [] }));
+      world.audio.play('zap', { rate: 0.6 });
       return 0.28;
     },
     movement: (world) => {
@@ -216,17 +217,10 @@ const beastSpecials = {
   hellBeast: {
     ranged: (world) => {
       const player = world.player;
-      const originX = player.x;
-      const facing = player.facing;
-      [80, 155, 230, 305].forEach((offset, index) => {
-        world.timers.push({
-          delay: index * 0.09,
-          run: () => {
-            world.projectiles.push(createProjectile({ kind: 'pillar', owner: 'player', x: originX + facing * offset, y: GROUND_Y - 70, vx: 0, vy: 0, r: 26, h: 140, damage: 3, pierce: true, life: 0.55 }));
-            world.audio.play('fire');
-          },
-        });
-      });
+      world.projectiles.push(createProjectile({ kind: 'bloodWall', owner: 'player', x: player.x + player.facing * 60, y: GROUND_Y - 100, vx: player.facing * 460, vy: 0, r: 60, h: 200, damage: 3, pierce: true, life: 1.1, seed: Math.random() * 1000 }));
+      world.audio.play('explode', { volume: 0.7, rate: 1.6 });
+      world.audio.play('roar', { volume: 0.5, rate: 0.8 });
+      world.shake = Math.max(world.shake, 5);
       return 0.6;
     },
     movement: (world) => {
@@ -269,7 +263,7 @@ export function updateSpecial(world, dt) {
     if (special.tick <= 0) {
       special.tick = 0.22;
       special.hit.clear();
-      spawnRing(world, { x: player.x, y: player.y - 30, color: '#8ef', radius: 110, life: 0.25 });
+      spawnRing(world, { x: player.x, y: player.y - 30, color: '#9a50ff', radius: 120, life: 0.3 });
     }
   } else if (special.name === 'spin' || special.name === 'uppercut') {
     if (special.name === 'uppercut') spawnBurst(world, { x: player.x, y: player.y - 50, color: '#ff6010', count: 2, speed: 60, gravity: -100, glow: true });

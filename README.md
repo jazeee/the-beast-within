@@ -18,6 +18,12 @@ The curated assets are committed under `public/media`. To regenerate them from t
 npm run assets
 ```
 
+Voice lines are generated with Piper TTS (needs `pip install piper-tts faster-whisper` and ffmpeg built with Rubber Band). The script renders several takes per line and keeps the deepest one that speech recognition understands:
+
+```sh
+npm run voices
+```
+
 ## Difficulty
 
 Choose on the title screen with ◀ ▶.
@@ -64,9 +70,9 @@ Each stage you reach unlocks its beast. Once you have transformed, **B** cycles 
 | # | Stage | Beast | Punch | Kick | Boss |
 | - | --- | --- | --- | --- | --- |
 | 1 | Graveyard | Werewolf | Fireball | Flaming dash | Aggar |
-| 2 | Crystal Caverns | Weredragon (flies) | Dark bolt | Electric aura | Octeyes |
+| 2 | Crystal Caverns | Weredragon (flies) | Soul skull | Skull storm | Octeyes |
 | 3 | Sunken Palace | Stone Golem | Petrifying breath | Spinning slam | Moldy Snail |
-| 4 | Underworld | Hell Beast | Fire pillars | Flaming uppercut | Crocodile Worm |
+| 4 | Underworld | Hell Beast | Wall of blood | Flaming uppercut | Crocodile Worm |
 | 5 | Neff's Domain | Golden Werewolf | Triple fireball | Super dash | Van Vader |
 
 ## Layout

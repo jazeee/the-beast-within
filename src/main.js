@@ -111,6 +111,7 @@ function step(dt) {
   } else if (outcome === 'victory') {
     recordScore(world.score + 50000);
     app.screen = 'victory';
+    audio.say('victory');
   } else if (outcome === 'playerDied') {
     if (world.player.lives > 1) {
       respawnPlayer(world);
@@ -119,6 +120,7 @@ function step(dt) {
       recordScore(world.score);
       audio.playMusic(undefined);
       audio.play('gameOver');
+      audio.say('gameOver');
       app.screen = 'gameOver';
     }
   }

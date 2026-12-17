@@ -35,6 +35,13 @@ Colours of some sprites are recoloured at runtime.
 - [8-Bit Monstervania 1](https://opengameart.org/content/8-bit-monstervania-1) and [2.0](https://opengameart.org/content/8-bit-monstervania-2-0) — HydroGene
 - [Void Estate](https://opengameart.org/content/haunting-chiptune-loop-void-estate) — Zane Little Music
 
+## Voices — public domain
+
+Voice lines are synthesized offline by `tools/generate_voices.py` with [Piper TTS](https://github.com/OHF-Voice/piper1-gpl)
+using the **john** and **norman** voices by [Bryce Beattie](https://brycebeattie.com/files/tts/), trained on public-domain
+LibriVox recordings, then pitched down and processed with ffmpeg/Rubber Band. Piper itself is only used as a build tool;
+none of its code ships with the game.
+
 ## Fonts — SIL OFL 1.1
 
 [Pirata One](https://fonts.google.com/specimen/Pirata+One) and [Silkscreen](https://fonts.google.com/specimen/Silkscreen), via Fontsource.

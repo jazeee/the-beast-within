@@ -16,7 +16,7 @@ function collectOrb(world, pickup) {
   spawnEffect(world, { sheet: 'spark', frames: [0, 1, 2, 3, 4, 5, 6], fps: 16, x: pickup.x, y: pickup.y, scale: 4, additive: true });
   spawnText(world, { x: pickup.x, y: pickup.y - 40, text: player.power === MAX_POWER ? 'BEAST TRANSFORMATION!' : 'POWER UP!', color: '#bdf', size: 22 });
   if (player.power === MAX_POWER) beginTransform(world);
-  else world.audio.say('Power up!', { pitch: 0.6, rate: 0.9 });
+  else world.audio.say('powerUp');
 }
 
 function collectHeart(world, pickup) {

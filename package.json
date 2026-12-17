@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "assets": "python3 tools/prepare_assets.py",
+    "voices": "python3 tools/generate_voices.py",
     "check": "vite build --logLevel warn"
   },
   "devDependencies": {
