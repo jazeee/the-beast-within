@@ -66,7 +66,6 @@ LINES = {
     'victory': ('announcer', 'Athena is free!'),
     'doom': ('neff', 'Welcome to your doom!'),
     'taunt': ('neff', 'You will never catch me!'),
-    'rises': ('neff', 'You think you have won? Behold my true power!'),
     'neffDefeated': ('neff', 'Impossible! This cannot be!'),
 }
 
