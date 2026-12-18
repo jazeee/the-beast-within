@@ -15,6 +15,7 @@ import urllib.request
 import zipfile
 
 from PIL import Image
+from costumes import dress_fighter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'public', 'media')
@@ -240,17 +241,20 @@ def build_heroes():
             for index, rgb in recolor.items():
                 palette[index * 3:index * 3 + 3] = rgb
             sheet.putpalette(palette)
-        sheet = sheet.convert('RGBA')
-        cell_w, cell_h = sheet.width / columns, sheet.height / rows
-        cells = [sheet.crop((round((cel % columns) * cell_w), round((cel // columns) * cell_h), round((cel % columns + 1) * cell_w), round((cel // columns + 1) * cell_h))) for cel in order]
+        cell_w, cell_h = sheet.width // columns, sheet.height // rows
+        cells = []
+        for cel in order:
+            x, y = cel % columns * cell_w, cel // columns * cell_h
+            cells.append(sheet.crop((x, y, x + cell_w, y + cell_h)))
+        sheet.close()
         # Scale so a standing idle pose is HERO_HEIGHT pixels tall, and align every frame on one shared box.
-        idle_box = cells[0].getbbox()
+        idle_box = cells[0].convert('RGBA').getbbox()
         scale = HERO_HEIGHT / (idle_box[3] - idle_box[1])
         union = [min(c.getbbox()[i] for c in cells if c.getbbox()) if i < 2 else max(c.getbbox()[i] for c in cells if c.getbbox()) for i in range(4)]
         frame_w, frame_h = round((union[2] - union[0]) * scale), round((union[3] - union[1]) * scale)
         strip = Image.new('RGBA', (frame_w * len(cells), frame_h))
         for index, cell in enumerate(cells):
-            scaled = cell.crop(union).resize((frame_w, frame_h), Image.LANCZOS)
+            scaled = dress_fighter(name, cell).crop(union).resize((frame_w, frame_h), Image.LANCZOS)
             strip.paste(scaled, (index * frame_w, 0))
         # Quantizing keeps these large strips small without visible loss (the sources are indexed art anyway).
         save(strip.quantize(colors=128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE), f'sprites/{name}.png')

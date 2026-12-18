@@ -8,7 +8,7 @@ import { createBossBase, drawEnragedAura, getFormLook, hurtPlayerOnTouch } from 
 export function createCrocodileWorm({ arenaX }) {
   return createBossBase({
     name: 'Crocodile Worm',
-    hp: 54,
+    hp: 42,
     x: arenaX + 700,
     y: GROUND_Y,
     w: 90,
@@ -35,15 +35,15 @@ export function createCrocodileWorm({ arenaX }) {
         if (Math.random() < 0.4) spawnBurst(world, { x: this.x + (Math.random() - 0.5) * 60, y: GROUND_Y, color: '#6a3a1a', count: 1, speed: 120 });
         if (this.stateTimer <= 0) {
           this.state = 'erupt';
-          this.stateTimer = 0.9;
+          this.stateTimer = 1.3;
           world.audio.play('roar');
         }
       } else if (this.state === 'erupt') {
         if (Math.random() < 0.7) spawnBurst(world, { x: this.x + (Math.random() - 0.5) * 80, y: GROUND_Y, color: '#ff7020', count: 2, speed: 200 });
         if (this.stateTimer <= 0) {
           this.state = 'exposed';
-          this.stateTimer = 3.4 - rage;
-          this.fireTimer = 0.8;
+          this.stateTimer = 4.2 - rage * 0.6;
+          this.fireTimer = 1.3;
           this.facing = player.x < this.x ? -1 : 1;
           spawnBurst(world, { x: this.x, y: GROUND_Y, color: '#a05a2a', count: 30, speed: 400 });
           world.shake = 10;
@@ -53,10 +53,9 @@ export function createCrocodileWorm({ arenaX }) {
         this.facing = player.x < this.x ? -1 : 1;
         this.fireTimer -= dt;
         if (this.fireTimer <= 0) {
-          this.fireTimer = 1.2 - rage * 0.4;
-          // Enraged: a three-way fire spray.
-          const spray = this.phase >= 2 ? [-180, 120, 380] : [120];
-          spray.forEach((vy) => world.projectiles.push(createProjectile({ kind: 'enemyFireball', owner: 'enemy', x: this.x + this.facing * 40, y: this.y - 160, vx: this.facing * 300, vy, gravity: 260, r: 13, damage: 1, bounces: 1 })));
+          this.fireTimer = 1.65 - rage * 0.3;
+          const spray = this.phase >= 2 ? [-100, 180] : [120];
+          spray.forEach((vy) => world.projectiles.push(createProjectile({ kind: 'enemyFireball', owner: 'enemy', x: this.x + this.facing * 40, y: this.y - 160, vx: this.facing * 300, vy, gravity: 260, r: 13, damage: 1, destructible: true })));
           world.audio.play('fire');
         }
         if (this.stateTimer <= 0) {

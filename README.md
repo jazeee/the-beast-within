@@ -2,7 +2,7 @@
 
 A side-scrolling browser beat-'em-up drawn with CC0/CC-BY pixel art (see [CREDITS.md](CREDITS.md)).
 
-Choose one of four heroes (Marcus, Dante, Erika or Diana). Zeus raises you from the grave to rescue Athena from the sorcerer Neff. Kill the glowing white wolves to collect Spirit Balls. Each one makes you stronger, and the third one transforms you into that stage's beast.
+Choose one of four heroes (Diana, Marcus, Erika or Dante). Zeus raises you from the grave to rescue Athena from the sorcerer Neff. Kill the glowing white wolves to collect Spirit Balls. Each one makes you stronger, and the third one transforms you into that stage's beast.
 
 ## Run
 
@@ -70,6 +70,8 @@ Spirit Balls caught while already transformed grant **Beast Fury**: health, bonu
 ### Bosses
 
 Every boss has two forms. Deplete the first health bar and it rises again **enraged**: blood-red, larger, 30% faster, and with extra attacks (more projectiles, wider spreads, chained charges and leaps). The two pips beside the health bar show how many forms remain.
+
+In stage 4, watch for the orange patch before the worm erupts. Its fireballs can be destroyed and no longer bounce. In stage 5, each aimed orb has a 50% chance to resist beast shots, even a whole volley. Jump over the ground waves from the boss's landing; those cannot be blocked.
 
 Each stage you reach unlocks its beast. Once you have transformed, **B** cycles through every beast unlocked so far, so from stage 2 onward you can swap between, say, the Werewolf's fireballs and the Weredragon's flight.
 
