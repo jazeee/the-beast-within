@@ -62,17 +62,7 @@ def dress_fighter(name, cell):
                     value = palette[i*3]
                     body.putpixel((x,y), (min(255, value+26), int(value*0.74), int(value*0.46), 255))
                 else:
-                    body.putpixel((x,y), (60, 82, 154, 255))
-    # The original hip panels are skin-colored. Use their position to attach a split armored overskirt.
-    panels = [(x, y) for y in range(hy+48, min(hy+86, cell.height))
-              for x in range(cell.width) if 110 <= cell.getpixel((x, y)) <= 128]
-    if len(panels) > 24 and 65 <= hy <= 119 and abs(hx - cell.width // 2) < 62:
-        x = sum(px for px, _ in panels) // len(panels)
-        y = sum(py for _, py in panels) // len(panels) - 10
-        armor = ImageDraw.Draw(body)
-        for side in (-1, 1):
-            armor.polygon([(x, y), (x+side*16, y), (x+side*28, y+35), (x+side*12, y+44)], '#383165', '#8bdcff', width=2)
-        armor.polygon([(x-14, y), (x+14, y), (x, y+51)], '#6861ba', '#fff2ba', width=2)
-        armor.line([(x-16, y), (x, y+5), (x+16, y)], '#ffd37d', width=4)
+                    value = palette[i*3]
+                    body.putpixel((x, y), (value // 3, value // 2, 48 + value * 3 // 4, 255))
     veil.alpha_composite(body)
     return veil
