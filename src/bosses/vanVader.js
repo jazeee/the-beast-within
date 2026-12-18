@@ -57,7 +57,12 @@ export function createVanVader({ arenaX }) {
                 delay: 0.3 + i * 0.22,
                 run: () => {
                   const angle = Math.atan2(player.y - 70 - (this.y - 120), player.x - this.x);
-                  world.projectiles.push(createProjectile({ kind: 'darkOrb', owner: 'enemy', x: this.x + this.facing * 60, y: this.y - 120, vx: Math.cos(angle) * 280, vy: Math.sin(angle) * 280, r: 12, damage: 1, destructible: true }));
+                  // Roll once per orb so overlapping fireballs cannot retry the block every frame.
+                  world.projectiles.push(createProjectile({
+                    kind: 'darkOrb', owner: 'enemy', x: this.x + this.facing * 60, y: this.y - 120,
+                    vx: Math.cos(angle) * 280, vy: Math.sin(angle) * 280, r: 12, damage: 1,
+                    destructible: Math.random() < 0.5,
+                  }));
                   world.audio.play('zap');
                 },
               });

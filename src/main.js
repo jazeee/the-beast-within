@@ -27,6 +27,8 @@ canvas.addEventListener('pointerdown', () => audio.unlock());
 const highScoreKey = 'the-beast-within-high-score';
 const difficultyKey = 'the-beast-within-difficulty';
 const heroKey = 'the-beast-within-hero';
+const savedHero = localStorage.getItem(heroKey);
+const legacyOrder = ['drifter', 'brawler', 'ranger', 'valkyrie'];
 const app = {
   screen: 'title',
   time: 0,
@@ -35,7 +37,7 @@ const app = {
   finalScore: 0,
   highScore: Number(localStorage.getItem(highScoreKey) ?? 0),
   difficultyIndex: Number(localStorage.getItem(difficultyKey) ?? 0),
-  heroIndex: Number(localStorage.getItem(heroKey) ?? 0) % heroes.length,
+  heroIndex: Math.max(0, heroes.findIndex((hero) => hero.key === (legacyOrder[savedHero] ?? savedHero))),
   titleStep: 'hero',
   loading: 0,
 };
@@ -70,7 +72,7 @@ function stepTitle() {
   if (app.titleStep === 'hero') {
     if (delta !== 0) {
       app.heroIndex = (app.heroIndex + delta + heroes.length) % heroes.length;
-      localStorage.setItem(heroKey, String(app.heroIndex));
+      localStorage.setItem(heroKey, heroes[app.heroIndex].key);
       audio.play('move');
     }
     if (input.wasPressed('start')) {
