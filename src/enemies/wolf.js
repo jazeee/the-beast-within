@@ -1,3 +1,4 @@
+import { drawSpriteGlow } from '../assets/glow.js';
 import { GRAVITY, GROUND_Y } from '../constants.js';
 import { drawSprite, pickFrame } from '../assets/sprite.js';
 import { createEnemyBase } from './base.js';
@@ -65,11 +66,7 @@ export function createOrbCarrier({ x }) {
     draw(ctx) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      const glow = ctx.createRadialGradient(this.x, this.y - 30, 4, this.x, this.y - 30, 70);
-      glow.addColorStop(0, 'rgba(150,210,255,0.55)');
-      glow.addColorStop(1, 'rgba(80,140,255,0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(this.x - 80, this.y - 100, 160, 110);
+      drawSpriteGlow(ctx, { x: this.x, y: this.y - 30, innerRadius: 4, radius: 70, color: 'rgba(150,210,255,0.55)' });
       ctx.restore();
       drawSprite(ctx, { sheet: 'whiteWolf', frame: pickFrame({ frames: [0, 1, 2, 3], fps: 10, time: this.animTime }), x: this.x, y: this.y, facing: this.facing, scale: 2.4, flash: this.hitFlash > 0.06 });
       drawSprite(ctx, { sheet: 'orb', frame: pickFrame({ frames: [0, 1, 2, 3, 4, 5, 6], fps: 10, time: this.animTime }), x: this.x, y: this.y - 82 + Math.sin(this.animTime * 4) * 4, scale: 2 });

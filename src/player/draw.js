@@ -1,4 +1,5 @@
 import { GROUND_Y } from '../constants.js';
+import { drawSpriteGlow } from '../assets/glow.js';
 import { drawSprite, pickFrame } from '../assets/sprite.js';
 import { isDefined } from '../util.js';
 import { forms } from './forms.js';
@@ -52,11 +53,7 @@ function drawHero(ctx, player, { flash }) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 0.18 + player.power * 0.08 + Math.sin(player.animTime * 6) * 0.05;
-    const gradient = ctx.createRadialGradient(player.x, player.y - 60, 4, player.x, player.y - 60, 50 + player.power * 14);
-    gradient.addColorStop(0, '#9fe6ff');
-    gradient.addColorStop(1, 'rgba(60,140,255,0)');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(player.x - 120, player.y - 180, 240, 200);
+    drawSpriteGlow(ctx, { x: player.x, y: player.y - 60, innerRadius: 4, radius: 50 + player.power * 14, color: '#9fe6ff' });
     ctx.restore();
   }
   const attack = player.attack;
@@ -175,11 +172,7 @@ export function drawPlayer(ctx, player) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = Math.min(1, player.furyTimer) * (0.5 + Math.sin(player.animTime * 14) * 0.15);
-    const fury = ctx.createRadialGradient(player.x, player.y - 60, 6, player.x, player.y - 60, 110);
-    fury.addColorStop(0, 'rgba(255,120,40,0.7)');
-    fury.addColorStop(1, 'rgba(255,0,0,0)');
-    ctx.fillStyle = fury;
-    ctx.fillRect(player.x - 120, player.y - 180, 240, 220);
+    drawSpriteGlow(ctx, { x: player.x, y: player.y - 60, innerRadius: 6, radius: 110, color: 'rgba(255,120,40,0.7)' });
     ctx.restore();
   }
   if (player.form === 'human') drawHero(ctx, player, { flash });
