@@ -46,8 +46,8 @@ function reviveBoss(world, boss, dt) {
   boss.hitFlash = Math.floor(boss.reviving * 12) % 2 ? 0.1 : 0;
   if (before === 2.2) {
     world.projectiles = world.projectiles.filter((projectile) => projectile.owner === 'player');
-    world.audio.play('roar', { rate: 0.7 });
-    world.audio.say('rises');
+    world.audio.play('transform', { volume: 0.45, rate: 0.68 });
+    world.audio.play('roar', { rate: 0.4 });
     world.shake = 10;
   }
   if (Math.random() < 0.25) {
