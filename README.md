@@ -26,7 +26,9 @@ npm run voices
 
 ## Difficulty
 
-Choose on the title screen with ◀ ▶.
+Click or tap a hero and difficulty, then **Start Game**. With a keyboard, use ◀ ▶ and Enter to confirm each choice.
+
+For testing, press **1–5** on the title screen to start that stage immediately with the selected hero and difficulty. The shortcut is disabled during play.
 
 | | Lives | Health | Enemy speed | Boss HP | Health drops |
 | --- | --- | --- | --- | --- | --- |

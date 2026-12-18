@@ -6,7 +6,7 @@ import { createAudio } from './audio.js';
 import { loadArt } from './assets/load.js';
 import { setArt } from './assets/sprite.js';
 import { difficulties } from './difficulty.js';
-import { heroes } from './player/heroes.js';
+import { bindTitleControls } from './title/controls.js';
 import { createInput } from './input.js';
 import { createWorld } from './world.js';
 import { respawnPlayer, updateWorld } from './game.js';
@@ -25,10 +25,6 @@ input.onAnyKey(() => audio.unlock());
 canvas.addEventListener('pointerdown', () => audio.unlock());
 
 const highScoreKey = 'the-beast-within-high-score';
-const difficultyKey = 'the-beast-within-difficulty';
-const heroKey = 'the-beast-within-hero';
-const savedHero = localStorage.getItem(heroKey);
-const legacyOrder = ['drifter', 'brawler', 'ranger', 'valkyrie'];
 const app = {
   screen: 'title',
   time: 0,
@@ -36,9 +32,6 @@ const app = {
   paused: false,
   finalScore: 0,
   highScore: Number(localStorage.getItem(highScoreKey) ?? 0),
-  difficultyIndex: Number(localStorage.getItem(difficultyKey) ?? 0),
-  heroIndex: Math.max(0, heroes.findIndex((hero) => hero.key === (legacyOrder[savedHero] ?? savedHero))),
-  titleStep: 'hero',
   loading: 0,
 };
 
@@ -67,35 +60,7 @@ function recordScore(score) {
   }
 }
 
-function stepTitle() {
-  const delta = input.wasPressed('left') ? -1 : input.wasPressed('right') ? 1 : 0;
-  if (app.titleStep === 'hero') {
-    if (delta !== 0) {
-      app.heroIndex = (app.heroIndex + delta + heroes.length) % heroes.length;
-      localStorage.setItem(heroKey, heroes[app.heroIndex].key);
-      audio.play('move');
-    }
-    if (input.wasPressed('start')) {
-      audio.unlock();
-      audio.play('select');
-      app.titleStep = 'difficulty';
-    }
-    return;
-  }
-  if (delta !== 0) {
-    app.difficultyIndex = (app.difficultyIndex + delta + difficulties.length) % difficulties.length;
-    localStorage.setItem(difficultyKey, String(app.difficultyIndex));
-    audio.play('move');
-  }
-  if (input.wasPressed('pause')) {
-    app.titleStep = 'hero';
-    audio.play('move');
-  } else if (input.wasPressed('start')) {
-    audio.play('select');
-    app.titleStep = 'hero';
-    startStage({ stageIndex: 0 });
-  }
-}
+const stepTitle = bindTitleControls({ app, canvas, audio, startStage });
 
 function step(dt) {
   app.time += dt;
@@ -104,7 +69,7 @@ function step(dt) {
 
   if (app.screen === 'title') {
     audio.playMusic('title');
-    stepTitle();
+    stepTitle(input);
     return;
   }
   if (app.screen === 'victory') {
@@ -153,7 +118,7 @@ function render() {
   ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
-  if (typeof app.loading === 'number' && app.loading < 1 && !isDefined(app.artReady)) {
+  if (!isDefined(app.artReady)) {
     ctx.fillStyle = '#0a0410';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     drawPanelText(ctx, { text: `LOADING ${Math.round(app.loading * 100)}%`, x: WIDTH / 2, y: HEIGHT / 2, size: 20, align: 'center' });
