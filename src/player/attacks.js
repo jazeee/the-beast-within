@@ -219,7 +219,7 @@ const beastSpecials = {
   hellBeast: {
     ranged: (world) => {
       const player = world.player;
-      world.projectiles.push(createProjectile({ kind: 'bloodWall', owner: 'player', x: player.x + player.facing * 60, y: GROUND_Y - 100, vx: player.facing * 460, vy: 0, r: 60, h: 200, damage: 3, pierce: true, life: 1.1, seed: Math.random() * 1000 }));
+      world.projectiles.push(createProjectile({ kind: 'bloodWave', owner: 'player', x: player.x + player.facing * 60, y: GROUND_Y - 7, vx: player.facing * 460, vy: 0, r: 34, h: 14, damage: 3, pierce: true, life: 1.1, seed: Math.random() * 1000 }));
       world.audio.play('explode', { volume: 0.7, rate: 1.6 });
       world.audio.play('roar', { volume: 0.5, rate: 0.8 });
       world.shake = Math.max(world.shake, 5);
