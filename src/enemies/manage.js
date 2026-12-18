@@ -1,3 +1,4 @@
+import { drawSpriteGlow } from '../assets/glow.js';
 import { GROUND_Y, WIDTH } from '../constants.js';
 import { getHurtbox, hurtPlayer } from '../combat.js';
 import { spawnEffect, spawnText } from '../particles.js';
@@ -99,11 +100,7 @@ export function drawEnemies(ctx, world) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       const box = getHurtbox(enemy);
-      const glow = ctx.createRadialGradient(enemy.x, box.y + box.h / 2, 4, enemy.x, box.y + box.h / 2, Math.max(box.w, box.h));
-      glow.addColorStop(0, 'rgba(255,40,40,0.45)');
-      glow.addColorStop(1, 'rgba(255,0,0,0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(enemy.x - box.w * 1.2, box.y - box.h * 0.3, box.w * 2.4, box.h * 1.6);
+      drawSpriteGlow(ctx, { x: enemy.x, y: box.y + box.h / 2, innerRadius: 4, radius: Math.max(box.w, box.h), color: 'rgba(255,40,40,0.45)' });
       ctx.restore();
     }
     enemy.draw(ctx);

@@ -1,5 +1,6 @@
 import { GROUND_Y, HEIGHT, WIDTH } from './constants.js';
 import { backgroundPainters } from './background.js';
+import { drawSpriteGlow } from './assets/glow.js';
 import { drawSprite, pickFrame } from './assets/sprite.js';
 import { drawEnemies } from './enemies/manage.js';
 import { drawHud, drawPanelText, TITLE_FONT } from './hud.js';
@@ -36,11 +37,7 @@ function drawNeffCutscene(ctx, world) {
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.globalCompositeOperation = 'lighter';
-  const glow = ctx.createRadialGradient(neffX, GROUND_Y - 80, 10, neffX, GROUND_Y - 80, 140);
-  glow.addColorStop(0, 'rgba(200,80,255,0.5)');
-  glow.addColorStop(1, 'rgba(120,0,200,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(neffX - 160, GROUND_Y - 240, 320, 260);
+  drawSpriteGlow(ctx, { x: neffX, y: GROUND_Y - 80, innerRadius: 10, radius: 140, color: 'rgba(200,80,255,0.5)' });
   ctx.restore();
   const casting = t > 1.4 && t < 2.6;
   drawSprite(ctx, { sheet: 'wizard', frame: casting ? pickFrame({ frames: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], fps: 10, time: t - 1.4, loop: false }) : pickFrame({ frames: [0, 1, 2, 3, 4], fps: 8, time: t }), x: neffX, y: GROUND_Y, facing: -1, scale: 2.6, alpha });

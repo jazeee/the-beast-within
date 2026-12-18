@@ -1,3 +1,4 @@
+import { drawSpriteGlow } from '../assets/glow.js';
 import { getHurtbox, hurtPlayer } from '../combat.js';
 import { doRectsOverlap } from '../util.js';
 
@@ -43,11 +44,7 @@ export function drawEnragedAura(ctx, boss) {
   ctx.globalCompositeOperation = 'lighter';
   ctx.globalAlpha = 0.55 + Math.sin(boss.t * 9) * 0.15;
   const centerY = boss.y - boss.h / 2;
-  const glow = ctx.createRadialGradient(boss.x, centerY, 10, boss.x, centerY, Math.max(boss.w, boss.h));
-  glow.addColorStop(0, 'rgba(255,30,30,0.55)');
-  glow.addColorStop(1, 'rgba(120,0,0,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(boss.x - boss.h, centerY - boss.h, boss.h * 2, boss.h * 2);
+  drawSpriteGlow(ctx, { x: boss.x, y: centerY, innerRadius: 10, radius: Math.max(boss.w, boss.h), color: 'rgba(255,30,30,0.55)' });
   ctx.restore();
 }
 
