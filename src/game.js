@@ -1,7 +1,8 @@
-import { GRAVITY, GROUND_Y, WIDTH } from './constants.js';
+import { GROUND_Y, WIDTH } from './constants.js';
+import { updateDyingPlayer } from './player/death.js';
 import { bossFactories } from './bosses/index.js';
 import { spawnEnemies, updateEnemies } from './enemies/manage.js';
-import { spawnBloodBlast, spawnBurst, spawnEffect, spawnGore, updateParticles } from './particles.js';
+import { spawnBloodBlast, spawnBurst, spawnEffect, updateParticles } from './particles.js';
 import { updatePickups } from './pickups.js';
 import { updatePlayer } from './player/update.js';
 import { updateProjectiles } from './projectiles.js';
@@ -193,8 +194,7 @@ export function updateWorld(world, dt) {
   updateProjectiles(world, dt);
   updatePickups(world, dt);
 
-  // The death cycle: collapse (~1.1s), lie in a spreading pool of blood, then the shell decides what happens.
-  if (player.dead && player.deathTime > 3.2) return 'playerDied';
+  if (player.dead && player.deathTime > 2.2) return 'playerDied';
   return undefined;
 }
 
@@ -210,39 +210,12 @@ function updateResurrection(world, dt) {
   }
 }
 
-function updateDyingPlayer(world, dt) {
-  const player = world.player;
-  player.deathTime += dt;
-  player.animTime += dt;
-  if (player.isFlying) {
-    // Beasts that fly plummet out of the sky first.
-    player.vy += GRAVITY * dt;
-  } else {
-    player.vy += GRAVITY * dt;
-  }
-  player.x += player.vx * dt;
-  player.y += player.vy * dt;
-  if (player.y >= GROUND_Y) {
-    if (player.vy > 300) {
-      world.shake = Math.max(world.shake, 8);
-      spawnGore(world, { x: player.x, y: GROUND_Y - 20, amount: 1.5, direction: Math.sign(player.vx) });
-    }
-    player.y = GROUND_Y;
-    player.vy = 0;
-    player.vx *= 0.85;
-  }
-  // Blood keeps pumping out of the body while it lies there.
-  if (player.deathTime > 0.6 && player.deathTime < 2.6 && Math.random() < 0.3) {
-    spawnBurst(world, { x: player.x + (Math.random() - 0.5) * 50, y: GROUND_Y - 10, color: Math.random() < 0.6 ? '#7a0008' : '#b0101a', count: 2, speed: 90, size: 5, life: 0.6, gravity: 700 });
-  }
-  player.bloodPool = Math.min(1, Math.max(0, (player.deathTime - 0.8) / 1.6));
-}
-
 export function respawnPlayer(world) {
   const player = world.player;
   player.lives--;
   player.dead = false;
   player.deathTime = 0;
+  world.decals.push({ x: player.x, y: GROUND_Y + 10, width: 212, height: 44, variant: 24, age: 0 });
   player.bloodPool = 0;
   // The hero is resurrected the way the game began: dragged up out of the earth by Zeus' lightning.
   player.riseProgress = 0;

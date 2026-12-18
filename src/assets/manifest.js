@@ -1,12 +1,13 @@
+import frames from '../player/frames.json' with { type: 'json' };
+
 /**
  * Sprite sheets keyed by name. `frame` is the cell size; `anchorX`/`anchorY` locate the feet
  * (or the visual centre for flyers) inside a cell, facing right.
  */
 export const sheets = {
-  heroDrifter: { file: 'sprites/heroDrifter.png', frame: [121, 119], anchor: [59, 117], facesRight: true },
-  heroBrawler: { file: 'sprites/heroBrawler.png', frame: [121, 119], anchor: [59, 117], facesRight: true },
-  heroRanger: { file: 'sprites/heroRanger.png', frame: [120, 119], anchor: [58, 116], facesRight: true },
-  heroValkyrie: { file: 'sprites/heroValkyrie.png', frame: [117, 119], anchor: [57, 117], facesRight: true },
+  ...Object.fromEntries(Object.entries(frames.heroes).map(([name, layout]) => [name, {
+    ...layout, file: `sprites/${name}.png`, facesRight: true,
+  }])),
   wartaur: { file: 'sprites/wartaur.png', frame: [80, 80], anchor: [50, 80], facesRight: false },
   golem: { file: 'sprites/golem.png', frame: [64, 72], anchor: [41, 72], facesRight: false },
   hellBeastIdle: { file: 'sprites/hell-beast-idle.png', frame: [55, 67], anchor: [29, 67], facesRight: false },
