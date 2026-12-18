@@ -82,7 +82,7 @@ Each stage you reach unlocks its beast. Once you have transformed, **B** cycles 
 | 1 | Graveyard | Werewolf | Fireball | Flaming dash | Aggar |
 | 2 | Crystal Caverns | Weredragon (flies) | Soul skull | Skull storm | Octeyes |
 | 3 | Sunken Palace | Stone Golem | Petrifying breath | Spinning slam | Moldy Snail |
-| 4 | Underworld | Hell Beast | Wall of blood | Flaming uppercut | Crocodile Worm |
+| 4 | Underworld | Hell Beast | Blood wave | Flaming uppercut | Crocodile Worm |
 | 5 | Neff's Domain | Golden Werewolf | Triple fireball | Super dash | Van Vader |
 
 ## Layout
