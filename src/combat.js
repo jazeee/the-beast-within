@@ -13,7 +13,8 @@ export function getHurtbox(entity) {
  */
 export function damageEnemy(world, { target, damage, knockback = 220, fromX }) {
   if (target.dead || target.invulnerable?.() || target.hitFlash > 0.05) return false;
-  target.hp -= damage;
+  // Spirit Balls collected as a beast grant a timed fury that doubles all damage.
+  target.hp -= world.player.furyTimer > 0 ? damage * 2 : damage;
   target.hitFlash = 0.12;
   const direction = Math.sign(target.x - fromX) || 1;
   if (!target.isBoss) target.vx = direction * knockback;
@@ -29,6 +30,12 @@ export function damageEnemy(world, { target, damage, knockback = 220, fromX }) {
   combo.hitTimer = 1.2;
   // Combos pay off: every hit beyond the second adds a growing score bonus.
   if (combo.hits >= 3) world.score += (combo.hits - 2) * 20;
+  if (target.hp <= 0 && target.isBoss && target.phase === 1) {
+    // Bosses rise once more as an enraged second form instead of dying.
+    target.hp = 0;
+    target.reviving = 2.2;
+    return true;
+  }
   if (target.hp <= 0) {
     target.dead = true;
     target.onDeath?.(world);

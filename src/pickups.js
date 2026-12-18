@@ -19,6 +19,18 @@ function collectOrb(world, pickup) {
   else world.audio.say('powerUp');
 }
 
+/** A Spirit Ball caught while already transformed: heals, scores and grants Beast Fury instead of powering up. */
+function collectOrbAsBeast(world, pickup) {
+  const player = world.player;
+  player.hp = Math.min(player.maxHp, player.hp + 3);
+  player.furyTimer = 10;
+  world.score += 2000;
+  world.audio.play('powerUp');
+  world.audio.say('fury');
+  spawnEffect(world, { sheet: 'spark', frames: [0, 1, 2, 3, 4, 5, 6], fps: 16, x: pickup.x, y: pickup.y, scale: 5, additive: true });
+  spawnText(world, { x: pickup.x, y: pickup.y - 40, text: 'BEAST FURY! x2 DAMAGE', color: '#ff7a3a', size: 22 });
+}
+
 function collectHeart(world, pickup) {
   const player = world.player;
   player.hp = Math.min(player.maxHp, player.hp + 2);
@@ -34,13 +46,13 @@ export function updatePickups(world, dt) {
     pickup.vy = Math.min(pickup.vy + 600 * dt, 160);
     pickup.y = Math.min(pickup.y + pickup.vy * dt, GROUND_Y - (pickup.kind === 'orb' ? 50 : 20));
     // Orbs drift toward the player so they are hard to miss.
-    if (pickup.kind === 'orb' && player.form === 'human' && pickup.age > 0.5) pickup.x += Math.sign(player.x - pickup.x) * Math.min(Math.abs(player.x - pickup.x), 140 * dt);
+    if (pickup.kind === 'orb' && pickup.age > 0.5) pickup.x += Math.sign(player.x - pickup.x) * Math.min(Math.abs(player.x - pickup.x), 140 * dt);
     const box = { x: pickup.x - 24, y: pickup.y - 30, w: 48, h: 60 };
-    const canTake = pickup.kind === 'heart' || player.form === 'human';
-    if (canTake && !player.dead && doRectsOverlap(box, getHurtbox(player))) {
+    if (!player.dead && doRectsOverlap(box, getHurtbox(player))) {
       pickup.collected = true;
-      if (pickup.kind === 'orb') collectOrb(world, pickup);
-      else collectHeart(world, pickup);
+      if (pickup.kind === 'heart') collectHeart(world, pickup);
+      else if (player.form === 'human') collectOrb(world, pickup);
+      else collectOrbAsBeast(world, pickup);
     }
   }
   world.pickups = world.pickups.filter((pickup) => !pickup.collected && (pickup.kind === 'orb' || pickup.age < 10));

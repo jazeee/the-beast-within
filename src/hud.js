@@ -45,6 +45,10 @@ export function drawHud(ctx, world) {
     ctx.globalAlpha = 1;
   }
 
+  if (player.furyTimer > 0) {
+    drawPanelText(ctx, { text: `FURY ${Math.ceil(player.furyTimer)}`, x: 320, y: 50, size: 12, color: Math.floor(world.time * 6) % 2 ? '#ff7a3a' : '#ffd76a' });
+  }
+
   drawPanelText(ctx, { text: `STAGE ${world.stageIndex + 1}`, x: WIDTH / 2, y: 26, size: 16, align: 'center' });
   if (!isDefined(world.arenaX)) {
     drawBar(ctx, { x: WIDTH / 2 - 90, y: 36, width: 180, height: 6, ratio: world.cameraX / stage.length, color: '#a080ff', back: '#1a1030' });
@@ -65,8 +69,16 @@ export function drawHud(ctx, world) {
 
   const boss = world.boss;
   if (isDefined(boss) && !boss.dead && !boss.entering) {
-    drawPanelText(ctx, { text: boss.name.toUpperCase(), x: WIDTH / 2, y: HEIGHT - 32, size: 14, align: 'center', color: '#ff9090' });
-    drawBar(ctx, { x: WIDTH / 2 - 200, y: HEIGHT - 24, width: 400, height: 10, ratio: boss.hp / boss.maxHp, color: '#c02020' });
+    const isEnraged = boss.phase >= 2 || boss.reviving > 0;
+    drawPanelText(ctx, { text: isEnraged ? `${boss.name.toUpperCase()} · ENRAGED` : boss.name.toUpperCase(), x: WIDTH / 2, y: HEIGHT - 32, size: 14, align: 'center', color: isEnraged ? '#ff4040' : '#ff9090' });
+    drawBar(ctx, { x: WIDTH / 2 - 200, y: HEIGHT - 24, width: 400, height: 10, ratio: boss.hp / boss.maxHp, color: isEnraged ? '#ff2a10' : '#c02020' });
+    // Two pips show how many forms the boss has left.
+    [0, 1].forEach((index) => {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(WIDTH / 2 + 210 + index * 16, HEIGHT - 26, 12, 14);
+      ctx.fillStyle = index === 0 ? (boss.phase >= 2 ? '#401010' : '#c02020') : '#c02020';
+      ctx.fillRect(WIDTH / 2 + 212 + index * 16, HEIGHT - 24, 8, 10);
+    });
   }
 
   if (player.form !== 'human' && world.time - (world.transformedAt ?? -99) < 6 && world.time % 1 < 0.75) {

@@ -87,7 +87,7 @@ export const sounds = [
 
 export const voices = [
   'powerUp', 'transform', 'rise', 'werewolf', 'weredragon', 'stoneGolem', 'hellBeast', 'goldenWerewolf',
-  'stageClear', 'gameOver', 'victory', 'doom', 'taunt', 'neffDefeated',
+  'fury', 'stageClear', 'gameOver', 'victory', 'doom', 'taunt', 'rises', 'neffDefeated',
 ];
 
 export const music = ['title', 'stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'boss', 'ending'];

@@ -135,6 +135,17 @@ export function drawPlayer(ctx, player) {
   ctx.ellipse(player.x, GROUND_Y + 2, (form.body.w * 0.7 + 10) * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
   const flash = player.hurtTimer > 0.25;
+  if (player.furyTimer > 0) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.min(1, player.furyTimer) * (0.5 + Math.sin(player.animTime * 14) * 0.15);
+    const fury = ctx.createRadialGradient(player.x, player.y - 60, 6, player.x, player.y - 60, 110);
+    fury.addColorStop(0, 'rgba(255,120,40,0.7)');
+    fury.addColorStop(1, 'rgba(255,0,0,0)');
+    ctx.fillStyle = fury;
+    ctx.fillRect(player.x - 120, player.y - 180, 240, 220);
+    ctx.restore();
+  }
   if (player.form === 'human') drawHero(ctx, player, { flash });
   else if (player.form === 'weredragon') drawDragon(ctx, player, { flash });
   else drawBeast(ctx, player, { flash });

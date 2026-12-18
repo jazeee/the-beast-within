@@ -145,7 +145,8 @@ function launchFireball(world, { vy = 0, damage }) {
   // Holding Up aims power shots diagonally upward to reach flyers.
   const aim = world.input.isDown('up') ? -380 : 0;
   world.projectiles.push(
-    createProjectile({ kind: 'fireball', owner: 'player', x: player.x + player.facing * 40, y: player.y - 80, vx: player.facing * (aim === 0 ? 640 : 560), vy: vy + aim, r: 18, damage, tint: player.form === 'goldenWerewolf' ? 'hue-rotate(30deg) brightness(1.4)' : undefined }),
+    // Fired at hip height (with a tall hitbox) so it hits low creatures like hounds and wolves too.
+    createProjectile({ kind: 'fireball', owner: 'player', x: player.x + player.facing * 40, y: player.y - 52, vx: player.facing * (aim === 0 ? 640 : 560), vy: vy + aim, r: 22, h: 64, damage, tint: player.form === 'goldenWerewolf' ? 'hue-rotate(30deg) brightness(1.4)' : undefined }),
   );
 }
 
@@ -190,10 +191,11 @@ const beastSpecials = {
             kind: 'breath',
             owner: 'player',
             x: player.x + player.facing * 50,
-            y: player.y - 100,
+            y: player.y - 70,
             vx: player.facing * (300 + index * 30),
             vy: vy + (world.input.isDown('up') ? -280 : 0),
             r: 14,
+            h: 80,
             damage: 2,
             petrifies: true,
             pierce: true,

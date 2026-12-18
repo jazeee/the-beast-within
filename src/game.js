@@ -39,13 +39,45 @@ function startBossSequence(world) {
   world.audio.say('doom');
 }
 
+function reviveBoss(world, boss, dt) {
+  const before = boss.reviving;
+  boss.reviving -= dt;
+  boss.hitFlash = Math.floor(boss.reviving * 12) % 2 ? 0.1 : 0;
+  if (before === 2.2) {
+    world.projectiles = world.projectiles.filter((projectile) => projectile.owner === 'player');
+    world.audio.play('roar', { rate: 0.7 });
+    world.audio.say('rises');
+    world.shake = 10;
+  }
+  if (Math.random() < 0.25) {
+    spawnEffect(world, { sheet: 'explosion', frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], fps: 20, x: boss.x + (Math.random() - 0.5) * boss.w * 1.5, y: boss.y - Math.random() * boss.h * 0.7, scale: 0.8 + Math.random() * 0.5, additive: true });
+  }
+  // The health bar refills over the revival as the boss gathers its rage.
+  boss.hp = boss.maxHp * Math.min(1, (2.2 - boss.reviving) / 1.6);
+  if (boss.reviving <= 0) {
+    boss.reviving = 0;
+    boss.phase = 2;
+    boss.hp = boss.maxHp;
+    boss.hitFlash = 0;
+    world.flash = 0.7;
+    world.shake = 16;
+    world.audio.play('explode');
+    spawnEffect(world, { sheet: 'explosionBig', frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], fps: 16, x: boss.x, y: boss.y, scale: 2.4, additive: true });
+  }
+}
+
 function updateBossFight(world, dt) {
   const boss = world.boss;
   const bossDt = dt * world.difficulty.tempo;
   boss.t += bossDt;
   boss.hitFlash = Math.max(0, boss.hitFlash - dt);
+  if (boss.reviving > 0) {
+    reviveBoss(world, boss, dt);
+    return;
+  }
   if (!boss.dead) {
-    boss.update(world, bossDt);
+    // The enraged form moves and attacks faster on top of the difficulty tempo.
+    boss.update(world, boss.phase >= 2 ? bossDt * 1.3 : bossDt);
     return;
   }
   if (world.phase === 'boss') {

@@ -43,11 +43,11 @@ def build_boom(*, pitch, sub, echo):
     )
 
 
-# Each speaker is a Piper voice plus booming filter graphs, deepest first. If no take of a line is understood
+# Each speaker is a Piper voice, a length scale (>1 draws the delivery out), and booming filter graphs, deepest first. If no take of a line is understood
 # at one depth, the next (slightly higher) one is tried, so clarity wins over the last bit of depth.
 SPEAKERS = {
-    'announcer': ('john', [build_boom(pitch=pitch, sub=0.4, echo='50|120:0.22|0.1') for pitch in (0.72, 0.78, 0.84)]),
-    'neff': ('norman', [build_boom(pitch=pitch, sub=0.4, echo='45|110:0.2|0.08') for pitch in (0.7, 0.76, 0.82)]),
+    'announcer': ('john', 1.45, [build_boom(pitch=pitch, sub=0.3, echo='60|140:0.22|0.1') for pitch in (0.82, 0.87, 0.92)]),
+    'neff': ('norman', 1.5, [build_boom(pitch=pitch, sub=0.35, echo='55|130:0.22|0.1') for pitch in (0.8, 0.85, 0.9)]),
 }
 
 # Phrasings are tuned for the TTS: "The" before beast names helps short calls; it cannot say "weredragon" clearly.
@@ -60,11 +60,13 @@ LINES = {
     'stoneGolem': ('announcer', 'The stone golem!'),
     'hellBeast': ('announcer', 'The hell beast!'),
     'goldenWerewolf': ('announcer', 'The golden werewolf!'),
+    'fury': ('announcer', 'Beast fury!'),
     'stageClear': ('announcer', 'Stage clear!'),
     'gameOver': ('announcer', 'Game over.'),
     'victory': ('announcer', 'Athena is free!'),
     'doom': ('neff', 'Welcome to your doom!'),
     'taunt': ('neff', 'You will never catch me!'),
+    'rises': ('neff', 'You think you have won? Behold my true power!'),
     'neffDefeated': ('neff', 'Impossible! This cannot be!'),
 }
 
@@ -80,11 +82,11 @@ def load_voice(name):
     return PiperVoice.load(os.path.join(CACHE, stem + '.onnx'))
 
 
-def render_take(voice, effect, text, target, noise):
+def render_take(voice, effect, text, target, noise, length_scale):
     with tempfile.TemporaryDirectory() as tmp:
         raw = os.path.join(tmp, 'raw.wav')
         with wave.open(raw, 'wb') as out:
-            voice.synthesize_wav(text, out, syn_config=SynthesisConfig(length_scale=1.1, noise_scale=noise, noise_w_scale=0.5))
+            voice.synthesize_wav(text, out, syn_config=SynthesisConfig(length_scale=length_scale, noise_scale=noise, noise_w_scale=0.5))
         trimmed = os.path.join(tmp, 'trimmed.wav')
         trim = 'silenceremove=start_periods=1:start_threshold=-55dB,areverse,silenceremove=start_periods=1:start_threshold=-60dB,areverse'
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, '-af', trim, trimmed], check=True)
@@ -114,10 +116,10 @@ def load_judge():
     return score
 
 
-def synthesize(voice, effects, key, text, judge):
+def synthesize(voice, length_scale, effects, key, text, judge):
     target = os.path.join(OUT, f'voice-{key}.mp3')
     if judge is None:
-        render_take(voice, effects[0], text, target, 0.45)
+        render_take(voice, effects[0], text, target, 0.45, length_scale)
         return
     # Piper's delivery varies from run to run; keep the deepest take a speech recogniser fully understands.
     best = (-1, None, '', 0)
@@ -125,7 +127,7 @@ def synthesize(voice, effects, key, text, judge):
         for depth, effect in enumerate(effects):
             for take, noise in enumerate([0.3, 0.4, 0.45, 0.5, 0.55, 0.667]):
                 path = os.path.join(tmp, f'{depth}-{take}.mp3')
-                render_take(voice, effect, text, path, noise)
+                render_take(voice, effect, text, path, noise, length_scale)
                 score, heard = judge(path, text)
                 if score > best[0]:
                     best = (score, path, heard, depth)
@@ -141,11 +143,11 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     # Optional: only regenerate the named lines, e.g. `generate_voices.py .asset-cache doom weredragon`.
     only = set(sys.argv[2:])
-    voices = {speaker: (load_voice(name), effects) for speaker, (name, effects) in SPEAKERS.items()}
+    voices = {speaker: (load_voice(name), length_scale, effects) for speaker, (name, length_scale, effects) in SPEAKERS.items()}
     judge = load_judge()
     for key, (speaker, text) in LINES.items():
         if only and key not in only:
             continue
-        voice, effects = voices[speaker]
+        voice, length_scale, effects = voices[speaker]
         print('voice', key, '-', text)
-        synthesize(voice, effects, key, text, judge)
+        synthesize(voice, length_scale, effects, key, text, judge)

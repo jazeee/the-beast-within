@@ -2,7 +2,7 @@ import { GRAVITY, GROUND_Y } from '../constants.js';
 import { drawSprite, pickFrame } from '../assets/sprite.js';
 import { createProjectile } from '../projectiles.js';
 import { spawnEffect } from '../particles.js';
-import { createBossBase, drawWarning, hurtPlayerOnTouch } from './base.js';
+import { createBossBase, drawEnragedAura, drawWarning, getFormLook, hurtPlayerOnTouch } from './base.js';
 
 /** Neff transformed into a winged demon: swoops, slams down and hurls dark orbs. */
 export function createVanVader({ arenaX }) {
@@ -46,10 +46,12 @@ export function createVanVader({ arenaX }) {
             this.state = 'leap';
             this.vy = -880;
             this.leapVx = (player.x - this.x) / 1.05;
+            // Enraged: chains three leaps in a row.
+            this.leapsLeft = this.phase >= 2 ? 2 : 0;
           } else {
             this.state = 'cast';
             this.stateTimer = 1.1;
-            const count = 3 + Math.round(rage * 2);
+            const count = 3 + Math.round(rage * 2) + (this.phase >= 2 ? 3 : 0);
             for (let i = 0; i < count; i++) {
               world.timers.push({
                 delay: 0.3 + i * 0.22,
@@ -82,7 +84,13 @@ export function createVanVader({ arenaX }) {
         this.x = Math.max(left, Math.min(right, this.x + this.leapVx * dt));
         if (this.y >= GROUND_Y) {
           this.y = GROUND_Y;
-          this.state = 'idle';
+          if (this.leapsLeft > 0) {
+            this.leapsLeft--;
+            this.vy = -760;
+            this.leapVx = (player.x - this.x) / 0.9;
+          } else {
+            this.state = 'idle';
+          }
           this.stateTimer = 1.2 - rage * 0.4;
           world.shake = 14;
           world.audio.play('explode');
@@ -103,6 +111,7 @@ export function createVanVader({ arenaX }) {
           return;
         }
       }
+      drawEnragedAura(ctx, this);
       const attacking = this.state === 'cast' || this.state === 'charge' || this.state === 'leap';
       drawSprite(ctx, {
         sheet: attacking ? 'demonAttack' : 'demonIdle',
@@ -110,8 +119,8 @@ export function createVanVader({ arenaX }) {
         x: this.x,
         y: this.y,
         facing: this.facing,
-        scale: 1.6,
         flash: this.hitFlash > 0.06,
+        ...getFormLook(this, { scale: 1.6 }),
       });
       if (this.state === 'chargeWarn') drawWarning(ctx, { x: this.x, y: this.y - 220, t: this.t });
     },

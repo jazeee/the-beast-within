@@ -2,7 +2,7 @@ import { GROUND_Y } from '../constants.js';
 import { drawSprite, pickFrame } from '../assets/sprite.js';
 import { createProjectile } from '../projectiles.js';
 import { spawnBurst } from '../particles.js';
-import { createBossBase, hurtPlayerOnTouch } from './base.js';
+import { createBossBase, drawEnragedAura, getFormLook, hurtPlayerOnTouch } from './base.js';
 
 /** Burrowing worm that erupts beneath the player (telegraphed by churning earth), then spits fire. */
 export function createCrocodileWorm({ arenaX }) {
@@ -23,7 +23,7 @@ export function createCrocodileWorm({ arenaX }) {
       return this.rise < 0.6;
     },
     getTargets() {
-      return this.dead || this.rise < 0.6 ? [] : [this];
+      return this.dead || this.rise < 0.6 || this.reviving > 0 ? [] : [this];
     },
     update(world, dt) {
       const player = world.player;
@@ -54,12 +54,14 @@ export function createCrocodileWorm({ arenaX }) {
         this.fireTimer -= dt;
         if (this.fireTimer <= 0) {
           this.fireTimer = 1.2 - rage * 0.4;
-          world.projectiles.push(createProjectile({ kind: 'enemyFireball', owner: 'enemy', x: this.x + this.facing * 40, y: this.y - 160, vx: this.facing * 300, vy: 120, gravity: 120, r: 13, damage: 1, bounces: 1 }));
+          // Enraged: a three-way fire spray.
+          const spray = this.phase >= 2 ? [-180, 120, 380] : [120];
+          spray.forEach((vy) => world.projectiles.push(createProjectile({ kind: 'enemyFireball', owner: 'enemy', x: this.x + this.facing * 40, y: this.y - 160, vx: this.facing * 300, vy, gravity: 260, r: 13, damage: 1, bounces: 1 })));
           world.audio.play('fire');
         }
         if (this.stateTimer <= 0) {
           this.state = 'burrowed';
-          this.stateTimer = 2.4 - rage * 0.8;
+          this.stateTimer = (this.phase >= 2 ? 1.5 : 2.4) - rage * 0.8;
         }
       }
       if (this.rise > 0.3) hurtPlayerOnTouch(world, { box: { x: this.x - 45, y: this.y - 180 * this.rise, w: 90, h: 180 * this.rise }, fromX: this.x });
@@ -72,8 +74,9 @@ export function createCrocodileWorm({ arenaX }) {
         ctx.fill();
       }
       if (this.rise <= 0.02) return;
+      drawEnragedAura(ctx, { ...this, y: this.y, h: 180 * this.rise });
       const frame = this.rise < 1 ? Math.min(9, Math.floor(this.rise * 10)) : pickFrame({ frames: [10, 11, 12, 13, 14, 15, 14, 13, 12, 11], fps: 10, time: this.t });
-      drawSprite(ctx, { sheet: 'worm', frame, x: this.x, y: this.y, facing: this.facing, scale: 6, flash: this.hitFlash > 0.06, tint: 'hue-rotate(80deg) saturate(1.2)' });
+      drawSprite(ctx, { sheet: 'worm', frame, x: this.x, y: this.y, facing: this.facing, flash: this.hitFlash > 0.06, ...getFormLook(this, { scale: 6, tint: 'hue-rotate(80deg) saturate(1.2)' }) });
     },
   });
 }

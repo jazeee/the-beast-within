@@ -63,6 +63,14 @@ Press attacks in rhythm; presses made mid-move are buffered.
 
 Chained hits build a hit counter, and every hit past the second scores a bonus. As a beast, holding ↑ aims the power shot upward.
 
+### Beast form
+
+Spirit Balls caught while already transformed grant **Beast Fury**: health, bonus score, and double damage for 10 seconds. Once you have transformed, every other Spirit Ball carrier is replaced by an **ambush** of two red-glowing elite enemies worth double points.
+
+### Bosses
+
+Every boss has two forms. Deplete the first health bar and it rises again **enraged**: blood-red, larger, 30% faster, and with extra attacks (more projectiles, wider spreads, chained charges and leaps). The two pips beside the health bar show how many forms remain.
+
 Each stage you reach unlocks its beast. Once you have transformed, **B** cycles through every beast unlocked so far, so from stage 2 onward you can swap between, say, the Werewolf's fireballs and the Weredragon's flight.
 
 ## Stages

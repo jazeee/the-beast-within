@@ -15,6 +15,7 @@ export function updatePlayer(world, dt) {
   player.cooldown = Math.max(0, player.cooldown - dt);
   player.castTimer = Math.max(0, (player.castTimer ?? 0) - dt);
   player.pumpTimer = Math.max(0, player.pumpTimer - dt);
+  player.furyTimer = Math.max(0, (player.furyTimer ?? 0) - dt);
   player.isFlying = Boolean(form.canFly);
   player.h = player.crouching ? form.body.crouchH : form.body.h;
   player.w = form.body.w;
