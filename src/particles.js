@@ -91,29 +91,22 @@ export function updateParticles(world, dt) {
         particle.y = GROUND_Y + 2;
         continue;
       }
-      world.decals.push({ x: particle.x, y: GROUND_Y + 2 + Math.random() * 8, w: particle.kind === 'chunk' ? particle.size * 1.4 : particle.size * randomBetween(1.5, 3.5), color: particle.color, chunk: particle.kind === 'chunk', age: 0 });
+      world.decals.push({
+        x: particle.x,
+        y: GROUND_Y + randomBetween(2, 18),
+        width: Math.round(particle.size * randomBetween(3, 6) + Math.min(16, Math.abs(particle.vx) / 20)),
+        height: Math.round(particle.size * randomBetween(1.6, 3.2)),
+        variant: Math.floor(Math.random() * 24),
+        flesh: particle.kind === 'chunk' && particle.color !== '#e8dcc0' && Math.random() < 0.55,
+        age: 0,
+      });
       particle.life = 0;
     }
   }
   for (const decal of world.decals) decal.age += dt;
+  while (world.decals[0]?.age >= 30) world.decals.shift();
   if (world.decals.length > MAX_DECALS) world.decals.splice(0, world.decals.length - MAX_DECALS);
   world.particles = world.particles.filter((particle) => particle.life > 0);
-}
-
-/** Draws ground splatter; the oldest fade away after half a minute. */
-export function drawDecals(ctx, world) {
-  for (const decal of world.decals ?? []) {
-    ctx.globalAlpha = Math.max(0, Math.min(0.9, 1 - (decal.age - 25) / 5));
-    ctx.fillStyle = decal.color;
-    ctx.beginPath();
-    ctx.ellipse(decal.x, decal.y, decal.w, decal.w * 0.35, 0, 0, Math.PI * 2);
-    ctx.fill();
-    if (decal.chunk) {
-      ctx.fillStyle = decal.color === '#e8dcc0' ? '#e8dcc0' : '#3a0004';
-      ctx.fillRect(Math.round(decal.x - decal.w / 2), Math.round(decal.y - decal.w * 0.4), Math.round(decal.w), Math.round(decal.w * 0.5));
-    }
-  }
-  ctx.globalAlpha = 1;
 }
 
 export function drawParticles(ctx, world) {
