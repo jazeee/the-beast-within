@@ -2,6 +2,7 @@ import { GROUND_Y, HEIGHT, WIDTH } from './constants.js';
 import { backgroundPainters } from './background.js';
 import { drawSprite, pickFrame } from './assets/sprite.js';
 import { difficulties } from './difficulty.js';
+import { titleHeroes, titleModes, titleStart } from './title/controls.js';
 import { drawPanelText, TITLE_FONT } from './hud.js';
 import { HERO_ANIMATIONS, heroes } from './player/heroes.js';
 
@@ -44,8 +45,8 @@ export function drawTitle(ctx, { time, heroIndex, difficultyIndex, step, highSco
   drawPanelText(ctx, { text: step === 'hero' ? 'CHOOSE YOUR HERO' : 'CHOOSE YOUR FATE', x: WIDTH / 2, y: 196, size: 14, align: 'center', color: '#bdf' });
   heroes.forEach((hero, index) => {
     const selected = index === heroIndex;
-    const x = WIDTH / 2 + (index - 1.5) * 200;
-    drawChoiceBox(ctx, { x, y: 206, w: 176, h: 228, selected: selected && step === 'hero' });
+    const { x } = titleHeroes[index];
+    drawChoiceBox(ctx, { ...titleHeroes[index], selected });
     const action = selected ? (Math.floor(time / 1.6) % 3 === 2 ? 'kick' : Math.floor(time / 1.6) % 3 === 1 ? 'punch' : 'idle') : 'idle';
     const frames = HERO_ANIMATIONS[action];
     drawSprite(ctx, { sheet: hero.sheet, frame: pickFrame({ frames, fps: action === 'idle' ? 8 : 12, time: selected ? time : time + index }), x: x - 10, y: 392, facing: 1, scale: 1.4, alpha: selected ? 1 : 0.55 });
@@ -55,13 +56,16 @@ export function drawTitle(ctx, { time, heroIndex, difficultyIndex, step, highSco
 
   difficulties.forEach((difficulty, index) => {
     const selected = index === difficultyIndex;
-    const x = WIDTH / 2 + (index - 1) * 170;
-    drawChoiceBox(ctx, { x, y: 446, w: 140, h: 32, selected: selected && step === 'difficulty' });
+    const { x } = titleModes[index];
+    drawChoiceBox(ctx, { ...titleModes[index], selected });
     drawPanelText(ctx, { text: difficulty.label.toUpperCase(), x, y: 468, size: 16, align: 'center', color: selected ? (step === 'difficulty' ? '#ffd76a' : '#ccc') : '#666' });
   });
   const chosen = difficulties[difficultyIndex];
-  if (step === 'difficulty') drawPanelText(ctx, { text: `${chosen.lives} LIVES · ${chosen.maxHp} HEALTH`, x: WIDTH / 2, y: 496, size: 11, align: 'center', color: '#bbb' });
-  if (time % 1.2 < 0.8) drawPanelText(ctx, { text: step === 'hero' ? '◀ ▶ CHOOSE HERO · ENTER TO CONFIRM' : '◀ ▶ CHOOSE DIFFICULTY · ENTER TO RISE · ESC BACK', x: WIDTH / 2, y: 524, size: 13, align: 'center' });
+  drawPanelText(ctx, { text: `${chosen.lives} LIVES · ${chosen.maxHp} HEALTH`, x: 205, y: 504, size: 12, align: 'center' });
+  drawPanelText(ctx, { text: '1–5: JUMP TO STAGE', x: 205, y: 523, size: 12, align: 'center', color: '#bdf' });
+  drawChoiceBox(ctx, { ...titleStart, selected: true });
+  drawPanelText(ctx, { text: 'START GAME', x: titleStart.x, y: 515, size: 18, align: 'center', color: '#ffd76a' });
+  drawPanelText(ctx, { text: step === 'hero' ? '◀ ▶ HERO · ENTER CONFIRM' : '◀ ▶ MODE · ENTER START · ESC BACK', x: 760, y: 513, size: 12, align: 'center' });
   if (highScore > 0) drawPanelText(ctx, { text: `HIGH SCORE ${highScore}`, x: WIDTH - 16, y: 24, size: 11, align: 'right', color: '#ffd76a' });
 }
 
