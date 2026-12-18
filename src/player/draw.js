@@ -7,7 +7,7 @@ import { HERO_ANIMATIONS, heroes } from './heroes.js';
 const A = HERO_ANIMATIONS;
 const heroAnimations = {
   idle: { frames: A.idle, fps: 8 },
-  walk: { frames: A.walk, fps: 16 },
+  run: { frames: A.run, fps: 13 },
   jump: { frames: A.jump, fps: 10, loop: false },
   fall: { frames: A.fall, fps: 10, loop: false },
   crouch: { frames: A.crouch, fps: 12, loop: false },
@@ -22,7 +22,6 @@ const heroAnimations = {
   crouchKick: { frames: A.crouchKick },
   jumpKick: { frames: A.jumpKick, fps: 14, loop: false },
   hurt: { frames: A.hurt, fps: 16, loop: false },
-  death: { frames: A.death },
 };
 
 /** Per-beast sheets and frames. `attack` plays while a special is active or a cast just fired. */
@@ -34,10 +33,6 @@ const beastLooks = {
 };
 
 function getHeroFrame(player) {
-  if (player.dead) {
-    const { frames } = heroAnimations.death;
-    return frames[Math.min(frames.length - 1, Math.floor((player.deathTime ?? 0) * 9))];
-  }
   if (player.hurtTimer > 0) return pickFrame({ ...heroAnimations.hurt, time: 0.35 - player.hurtTimer });
   if (isDefined(player.attack)) {
     const { frames } = heroAnimations[player.attack.name];
@@ -45,7 +40,7 @@ function getHeroFrame(player) {
   }
   if (player.crouching) return pickFrame({ ...heroAnimations.crouch, time: player.crouchTime ?? 1 });
   if (!player.onGround) return player.vy < 0 ? pickFrame({ ...heroAnimations.jump, time: player.animTime }) : pickFrame({ ...heroAnimations.fall, time: player.animTime });
-  if (Math.abs(player.vx) > 10) return pickFrame({ ...heroAnimations.walk, time: player.animTime });
+  if (Math.abs(player.vx) > 10) return pickFrame({ ...heroAnimations.run, time: player.animTime });
   return pickFrame({ ...heroAnimations.idle, time: player.animTime });
 }
 
@@ -133,15 +128,49 @@ function drawDragon(ctx, player, { flash }) {
   }
 }
 
+let meltCanvas;
+
 export function drawPlayer(ctx, player) {
-  if (player.invulnTimer > 0 && Math.floor(player.invulnTimer * 16) % 2 === 0 && !player.dead) return;
   const form = forms[player.form];
+  if (player.dead) {
+    const progress = player.bloodPool ?? 0;
+    if (progress >= 1) return;
+    meltCanvas ??= document.createElement('canvas');
+    if (meltCanvas.width !== 240) {
+      meltCanvas.width = 240;
+      meltCanvas.height = 200;
+    }
+    const paint = meltCanvas.getContext('2d');
+    paint.clearRect(0, 0, 240, 200);
+    paint.imageSmoothingEnabled = false;
+    const pose = { ...player, x: 120, y: 180, hurtTimer: 0.2, animTime: 0 };
+    if (player.form === 'human') drawSprite(paint, { sheet: heroes[player.heroIndex].sheet, frame: A.hurt[2], x: 120, y: 180, facing: player.facing, scale: form.scale });
+    else if (player.isFlying) drawDragon(paint, pose, { flash: false });
+    else drawBeast(paint, pose, { flash: false });
+    paint.globalCompositeOperation = 'source-atop';
+    paint.fillStyle = `rgba(145, 0, 12, ${Math.min(0.96, progress * 2)})`;
+    paint.fillRect(0, 0, 240, 200);
+    paint.globalCompositeOperation = 'source-over';
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(player.x - 140, player.y - 180, 280, 185);
+    ctx.clip();
+    for (let x = 0; x < 240; x += 3) {
+      const flow = progress * (1.25 + 0.23 * Math.sin(x * 3.7) + 0.13 * Math.sin(x * 0.23));
+      const height = Math.round(200 * Math.max(0, 1 - flow * 0.76));
+      const y = player.y - height * 0.9 + flow * 65;
+      ctx.drawImage(meltCanvas, x, 0, 3, 200, Math.round(player.x + x - 120), Math.round(y), 3, height);
+    }
+    ctx.restore();
+    return;
+  }
+  if (player.riseProgress === 1 && player.invulnTimer > 0 && Math.floor(player.invulnTimer * 16) % 2 === 0) return;
   const shadowScale = Math.max(0.3, 1 - (GROUND_Y - player.y) / 400);
   ctx.fillStyle = 'rgba(0,0,0,0.4)';
   ctx.beginPath();
   ctx.ellipse(player.x, GROUND_Y + 2, (form.body.w * 0.7 + 10) * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
-  const flash = player.hurtTimer > 0.25 && !player.dead;
+  const flash = player.hurtTimer > 0.25;
   if (player.furyTimer > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';

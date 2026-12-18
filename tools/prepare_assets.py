@@ -59,7 +59,7 @@ FILES = {
 # Cel indices into the Universal Prototype layout for every animation the hero needs.
 HERO_CELS = {
     'idle': [240, 241, 242, 243, 244, 245, 246, 247],
-    'walk': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    'run': [155, 156, 157, 158, 159, 160],
     'punch': [250, 251, 252, 253, 254, 255],
     'cross': [280, 281, 282, 283, 284, 285],
     'kick': [376, 377, 378, 379, 380, 381, 382],
@@ -71,7 +71,6 @@ HERO_CELS = {
     'fall': [565, 566, 567, 568, 569],
     'jumpKick': [644, 645, 646, 653, 654, 655],
     'hurt': [57, 58, 59, 60, 61, 62],
-    'death': [63, 64, 65, 66, 67, 76, 77, 78, 79, 80],
     'whirlwind': [552, 553, 554, 555, 556, 557],
 }
 # Four selectable heroes: two men (the base rig and a recoloured brawler) and two women.
@@ -244,6 +243,9 @@ def build_heroes():
         cell_w, cell_h = sheet.width // columns, sheet.height // rows
         cells = []
         for cel in order:
+            # The 30-column sheets include an extra standing pose before the run cycle.
+            if columns == 30 and cel in HERO_CELS['run']:
+                cel += 1
             x, y = cel % columns * cell_w, cel // columns * cell_h
             cells.append(sheet.crop((x, y, x + cell_w, y + cell_h)))
         sheet.close()
@@ -264,7 +266,7 @@ def build_heroes():
     for action, cels in HERO_CELS.items():
         starts[action] = list(range(cursor, cursor + len(cels)))
         cursor += len(cels)
-    with open(os.path.join(OUT, 'sprites', 'heroes.json'), 'w') as out:
+    with open(os.path.join(ROOT, 'src', 'player', 'frames.json'), 'w') as out:
         json.dump({'animations': starts, 'heroes': layout}, out, indent=1)
     print('heroes', layout)
 
