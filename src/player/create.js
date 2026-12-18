@@ -1,6 +1,6 @@
 import { GROUND_Y } from '../constants.js';
 
-export function createPlayer({ x, lives, maxHp }) {
+export function createPlayer({ x, lives, maxHp, heroIndex }) {
   return {
     x,
     y: GROUND_Y,
@@ -27,5 +27,7 @@ export function createPlayer({ x, lives, maxHp }) {
     pumpTimer: 0,
     combo: { chain: [], window: 0, queued: [], hits: 0, hitTimer: 0 },
     upHold: undefined,
+    heroIndex,
+    deathTime: 0,
   };
 }

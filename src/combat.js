@@ -1,4 +1,4 @@
-import { spawnBurst, spawnEffect, spawnText } from './particles.js';
+import { spawnBurst, spawnEffect, spawnGore, spawnText } from './particles.js';
 import { isDefined } from './util.js';
 
 export function getHurtbox(entity) {
@@ -22,6 +22,7 @@ export function damageEnemy(world, { target, damage, knockback = 220, fromX }) {
   const hitX = box.x + box.w / 2 - direction * box.w * 0.3;
   spawnEffect(world, { sheet: 'impact', frames: [0, 1, 2, 3], fps: 20, x: hitX, y: box.y + box.h * 0.4, scale: 4, additive: true });
   spawnBurst(world, { x: hitX, y: box.y + box.h * 0.4, color: target.bloodColor ?? '#ffe08a', count: 6, speed: 200, size: 5 });
+  spawnGore(world, { x: hitX, y: box.y + box.h * 0.4, amount: target.isBoss ? 0.6 : 0.35, direction, bone: false });
   world.audio.play(target.isBoss ? 'bossHit' : 'punch');
   world.shake = Math.max(world.shake, target.isBoss ? 4 : 3);
   world.hitStop = Math.max(world.hitStop, 0.05);
@@ -41,14 +42,37 @@ export function damageEnemy(world, { target, damage, knockback = 220, fromX }) {
     target.onDeath?.(world);
     world.score += target.score;
     spawnText(world, { x: box.x + box.w / 2, y: box.y - 10, text: `${target.score}`, color: '#ffd76a', size: 16 });
-    if (!target.isBoss) world.audio.play('enemyDie');
+    if (!target.isBoss) {
+      world.audio.play('enemyDie');
+      spawnGore(world, { x: box.x + box.w / 2, y: box.y + box.h * 0.45, amount: Math.max(1, box.h / 80), direction });
+    }
   }
   return true;
 }
 
+/** Starts the player's death: a fatal knockback, a burst of gore and the dying-scream. */
+function killPlayer(world, { fromX }) {
+  const player = world.player;
+  player.dead = true;
+  player.deathTime = 0;
+  player.hurtTimer = 0;
+  player.attack = undefined;
+  player.special = undefined;
+  player.combo.queued = [];
+  player.vx = (Math.sign(player.x - fromX) || -player.facing) * 340;
+  player.vy = player.isFlying ? 0 : -520;
+  player.facing = -Math.sign(player.vx) || player.facing;
+  world.shake = Math.max(world.shake, 16);
+  world.hitStop = 0.25;
+  world.flash = 0.35;
+  world.audio.play('roar', { rate: 1.6, volume: 0.8 });
+  world.audio.play('explode', { rate: 1.4, volume: 0.5 });
+  spawnGore(world, { x: player.x, y: player.y - 70, amount: 3, direction: Math.sign(player.vx) });
+}
+
 export function hurtPlayer(world, { damage, fromX }) {
   const player = world.player;
-  if (player.invulnTimer > 0 || player.dead || isDefined(world.transform) || world.controlsLocked) return false;
+  if (player.invulnTimer > 0 || player.dead || isDefined(world.transform) || isDefined(world.resurrection) || world.controlsLocked) return false;
   player.hp -= damage;
   player.combo.hits = 0;
   player.combo.queued = [];
@@ -61,6 +85,6 @@ export function hurtPlayer(world, { damage, fromX }) {
   world.audio.play('hurt');
   world.shake = Math.max(world.shake, 7);
   spawnBurst(world, { x: player.x, y: player.y - 60, color: '#ff4040', count: 12, size: 5 });
-  if (player.hp <= 0) player.dead = true;
+  if (player.hp <= 0) killPlayer(world, { fromX });
   return true;
 }

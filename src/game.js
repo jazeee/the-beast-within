@@ -1,7 +1,7 @@
-import { GROUND_Y, WIDTH } from './constants.js';
+import { GRAVITY, GROUND_Y, WIDTH } from './constants.js';
 import { bossFactories } from './bosses/index.js';
 import { spawnEnemies, updateEnemies } from './enemies/manage.js';
-import { spawnEffect, updateParticles } from './particles.js';
+import { spawnBloodBlast, spawnBurst, spawnEffect, spawnGore, updateParticles } from './particles.js';
 import { updatePickups } from './pickups.js';
 import { updatePlayer } from './player/update.js';
 import { updateProjectiles } from './projectiles.js';
@@ -50,7 +50,7 @@ function reviveBoss(world, boss, dt) {
     world.shake = 10;
   }
   if (Math.random() < 0.25) {
-    spawnEffect(world, { sheet: 'explosion', frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], fps: 20, x: boss.x + (Math.random() - 0.5) * boss.w * 1.5, y: boss.y - Math.random() * boss.h * 0.7, scale: 0.8 + Math.random() * 0.5, additive: true });
+    spawnBloodBlast(world, { x: boss.x + (Math.random() - 0.5) * boss.w * 1.5, y: boss.y - boss.h * (0.2 + Math.random() * 0.6), radius: 30 + Math.random() * 30, gore: 0.5 });
   }
   // The health bar refills over the revival as the boss gathers its rage.
   boss.hp = boss.maxHp * Math.min(1, (2.2 - boss.reviving) / 1.6);
@@ -62,7 +62,7 @@ function reviveBoss(world, boss, dt) {
     world.flash = 0.7;
     world.shake = 16;
     world.audio.play('explode');
-    spawnEffect(world, { sheet: 'explosionBig', frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], fps: 16, x: boss.x, y: boss.y, scale: 2.4, additive: true });
+    spawnBloodBlast(world, { x: boss.x, y: boss.y - boss.h / 2, radius: 120, gore: 2 });
   }
 }
 
@@ -153,9 +153,17 @@ export function updateWorld(world, dt) {
     case 'bossDefeated': {
       const boss = world.boss;
       if (world.phaseTimer < 2 && Math.random() < 0.12) {
-        spawnEffect(world, { sheet: 'explosion', frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], fps: 20, x: boss.x + (Math.random() - 0.5) * 140, y: boss.y - Math.random() * boss.h * 0.6, scale: 1 + Math.random() * 0.6, additive: true });
+        spawnBloodBlast(world, { x: boss.x + (Math.random() - 0.5) * boss.w * 1.4, y: boss.y - boss.h * (0.2 + Math.random() * 0.6), radius: 40 + Math.random() * 40, gore: 0.8 });
         world.audio.play('enemyDie');
         world.shake = 6;
+      }
+      if (world.phaseTimer > 2 && world.phaseTimer - dt <= 2) {
+        // The boss finally bursts apart in one huge eruption of gore.
+        spawnBloodBlast(world, { x: boss.x, y: boss.y - boss.h / 2, radius: Math.max(110, boss.h * 0.7), gore: 4 });
+        [-1, 1].forEach((side) => spawnBloodBlast(world, { x: boss.x + side * boss.w * 0.5, y: boss.y - boss.h * 0.3, radius: 70, gore: 1.5 }));
+        world.audio.play('explode', { rate: 0.8 });
+        world.shake = 20;
+        world.flash = 0.4;
       }
       if (world.phaseTimer > 2.2 && world.phaseTimer - dt <= 2.2) {
         world.audio.play('stageClear');
@@ -174,7 +182,9 @@ export function updateWorld(world, dt) {
       break;
   }
 
-  updatePlayer(world, dt);
+  if (player.dead) updateDyingPlayer(world, dt);
+  else if (isDefined(world.resurrection)) updateResurrection(world, dt);
+  else updatePlayer(world, dt);
   updateCamera(world, dt);
   spawnEnemies(world, dt);
   updateEnemies(world, dt);
@@ -183,20 +193,64 @@ export function updateWorld(world, dt) {
   updateProjectiles(world, dt);
   updatePickups(world, dt);
 
-  if (player.dead) {
-    world.deathTimer = (world.deathTimer ?? 0) + dt;
-    if (world.deathTimer > 1.6) {
-      world.deathTimer = 0;
-      return 'playerDied';
-    }
-  }
+  // The death cycle: collapse (~1.1s), lie in a spreading pool of blood, then the shell decides what happens.
+  if (player.dead && player.deathTime > 3.2) return 'playerDied';
   return undefined;
+}
+
+function updateResurrection(world, dt) {
+  const player = world.player;
+  world.resurrection.timer += dt;
+  player.animTime += dt;
+  player.riseProgress = Math.min(1, world.resurrection.timer / 1.2);
+  if (Math.random() < 0.5) spawnBurst(world, { x: player.x + (Math.random() - 0.5) * 70, y: GROUND_Y, color: '#5a3a20', count: 1, speed: 160, size: 4 });
+  if (world.resurrection.timer >= 1.4) {
+    world.resurrection = undefined;
+    player.riseProgress = 1;
+  }
+}
+
+function updateDyingPlayer(world, dt) {
+  const player = world.player;
+  player.deathTime += dt;
+  player.animTime += dt;
+  if (player.isFlying) {
+    // Beasts that fly plummet out of the sky first.
+    player.vy += GRAVITY * dt;
+  } else {
+    player.vy += GRAVITY * dt;
+  }
+  player.x += player.vx * dt;
+  player.y += player.vy * dt;
+  if (player.y >= GROUND_Y) {
+    if (player.vy > 300) {
+      world.shake = Math.max(world.shake, 8);
+      spawnGore(world, { x: player.x, y: GROUND_Y - 20, amount: 1.5, direction: Math.sign(player.vx) });
+    }
+    player.y = GROUND_Y;
+    player.vy = 0;
+    player.vx *= 0.85;
+  }
+  // Blood keeps pumping out of the body while it lies there.
+  if (player.deathTime > 0.6 && player.deathTime < 2.6 && Math.random() < 0.3) {
+    spawnBurst(world, { x: player.x + (Math.random() - 0.5) * 50, y: GROUND_Y - 10, color: Math.random() < 0.6 ? '#7a0008' : '#b0101a', count: 2, speed: 90, size: 5, life: 0.6, gravity: 700 });
+  }
+  player.bloodPool = Math.min(1, Math.max(0, (player.deathTime - 0.8) / 1.6));
 }
 
 export function respawnPlayer(world) {
   const player = world.player;
   player.lives--;
   player.dead = false;
+  player.deathTime = 0;
+  player.bloodPool = 0;
+  // The hero is resurrected the way the game began: dragged up out of the earth by Zeus' lightning.
+  player.riseProgress = 0;
+  world.resurrection = { timer: 0 };
+  world.flash = 0.8;
+  world.audio.play('transform', { rate: 0.8 });
+  world.audio.say('rise');
+  spawnEffect(world, { sheet: 'lightning', frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], fps: 18, x: world.cameraX + 200, y: GROUND_Y, scale: 3, additive: true });
   player.hp = player.maxHp;
   player.invulnTimer = 2.5;
   player.hurtTimer = 0;
@@ -205,7 +259,7 @@ export function respawnPlayer(world) {
   player.special = undefined;
   player.attack = undefined;
   player.x = world.cameraX + 200;
-  player.y = forms[player.form].canFly ? GROUND_Y - 120 : GROUND_Y - 200;
+  player.y = forms[player.form].canFly ? GROUND_Y - 120 : GROUND_Y;
   world.projectiles = world.projectiles.filter((projectile) => projectile.owner === 'player');
   // Losing the beast form at the boss is what made the game feel unwinnable; restore it on respawn there.
   if (isDefined(world.boss) && player.form === 'human') {

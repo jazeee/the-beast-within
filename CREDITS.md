@@ -7,13 +7,18 @@ All third-party art and audio is fetched and curated by `tools/prepare_assets.py
 By **Luis Zuno ([ansimuz](https://ansimuz.com))**, via OpenGameArt:
 
 - [Gothicvania Cemetery](https://opengameart.org/content/gothicvania-cemetery-pack) — graveyard backgrounds, props, skeletons, ghost, hell-cat
-- [Gothicvania Church](https://opengameart.org/content/gothicvania-church-pack) — hero, wizard (Neff), angel (Athena), burning ghoul, effects, floor tiles
+- [Gothicvania Church](https://opengameart.org/content/gothicvania-church-pack) — wizard (Neff), angel (Athena), burning ghoul, effects, floor tiles
 - [Gothicvania Patreon Collection](https://opengameart.org/content/gothicvania-patreons-collection) — wolf, hell-hound, hell-beast, fire skull, demon, castle background
 - [Sideview Fantasy Patreon Collection](https://opengameart.org/content/sideview-fantasy-patreon-collection) — dragon, ship-graveyard and lava backgrounds, electric FX
 - [Warped Caves](https://opengameart.org/content/warped-caves-pixel-art-pack) — cavern backgrounds, octopus, orb, impact FX
 - [Underwater Diving](https://opengameart.org/content/underwater-diving-pack) — fish
 - [Magic Pack 9](https://opengameart.org/content/gothicvania-magic-pack-9) — lightning, dark bolt, spark
 - [Animated Explosions](https://opengameart.org/content/animated-explosions)
+
+By **Puffolotti**, via OpenGameArt — the four playable heroes:
+
+- [Universal Prototype for Scrolling Beat 'em Up](https://opengameart.org/content/universal-prototype-for-scrolling-beat-em-up-0) — Marcus, and Dante (recoloured)
+- [Night Club Fighters](https://opengameart.org/content/night-club-fighters-assorted-reasonably-skimpy-dressed-female-wrestlers-universal-prototype) — Erika and Diana
 
 ## Art — CC-BY
 

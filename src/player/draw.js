@@ -2,24 +2,27 @@ import { GROUND_Y } from '../constants.js';
 import { drawSprite, pickFrame } from '../assets/sprite.js';
 import { isDefined } from '../util.js';
 import { forms } from './forms.js';
+import { HERO_ANIMATIONS, heroes } from './heroes.js';
 
+const A = HERO_ANIMATIONS;
 const heroAnimations = {
-  idle: { frames: [20, 21, 22, 23], fps: 7 },
-  walk: { frames: [30, 31, 32, 33, 34, 35], fps: 11 },
-  jump: { frames: [0, 1], fps: 6, loop: false },
-  fall: { frames: [2, 3], fps: 6 },
-  crouch: { frames: [7], fps: 1 },
-  punch: { frames: [24, 25, 26, 27, 28, 29] },
-  kick: { frames: [13, 14, 15, 16, 17] },
-  crouchKick: { frames: [8, 9, 10, 11, 12] },
-  jumpKick: { frames: [4, 5], fps: 8, loop: false },
-  cross: { frames: [24, 26, 27, 28, 29] },
-  thunderFist: { frames: [24, 24, 25, 26, 27, 28, 29] },
-  whirlwind: { frames: [13, 14, 15, 16, 17] },
-  uppercut: { frames: [13, 14, 14, 15] },
-  highKick: { frames: [13, 14, 15, 15, 16] },
-  risingDragon: { frames: [14, 15, 0, 1, 1] },
-  hurt: { frames: [18, 19], fps: 8, loop: false },
+  idle: { frames: A.idle, fps: 8 },
+  walk: { frames: A.walk, fps: 16 },
+  jump: { frames: A.jump, fps: 10, loop: false },
+  fall: { frames: A.fall, fps: 10, loop: false },
+  crouch: { frames: A.crouch, fps: 12, loop: false },
+  punch: { frames: A.punch },
+  cross: { frames: A.cross },
+  thunderFist: { frames: [A.cross[0], A.cross[0], ...A.cross] },
+  kick: { frames: A.kick },
+  whirlwind: { frames: A.whirlwind },
+  uppercut: { frames: A.uppercut },
+  highKick: { frames: A.highKick },
+  risingDragon: { frames: [...A.uppercut.slice(0, 3), ...A.jumpKick.slice(0, 3)] },
+  crouchKick: { frames: A.crouchKick },
+  jumpKick: { frames: A.jumpKick, fps: 14, loop: false },
+  hurt: { frames: A.hurt, fps: 16, loop: false },
+  death: { frames: A.death },
 };
 
 /** Per-beast sheets and frames. `attack` plays while a special is active or a cast just fired. */
@@ -31,12 +34,16 @@ const beastLooks = {
 };
 
 function getHeroFrame(player) {
+  if (player.dead) {
+    const { frames } = heroAnimations.death;
+    return frames[Math.min(frames.length - 1, Math.floor((player.deathTime ?? 0) * 9))];
+  }
   if (player.hurtTimer > 0) return pickFrame({ ...heroAnimations.hurt, time: 0.35 - player.hurtTimer });
   if (isDefined(player.attack)) {
     const { frames } = heroAnimations[player.attack.name];
     return frames[Math.min(frames.length - 1, Math.floor((player.attack.timer / player.attack.duration) * frames.length))];
   }
-  if (player.crouching) return heroAnimations.crouch.frames[0];
+  if (player.crouching) return pickFrame({ ...heroAnimations.crouch, time: player.crouchTime ?? 1 });
   if (!player.onGround) return player.vy < 0 ? pickFrame({ ...heroAnimations.jump, time: player.animTime }) : pickFrame({ ...heroAnimations.fall, time: player.animTime });
   if (Math.abs(player.vx) > 10) return pickFrame({ ...heroAnimations.walk, time: player.animTime });
   return pickFrame({ ...heroAnimations.idle, time: player.animTime });
@@ -72,7 +79,7 @@ function drawHero(ctx, player, { flash }) {
     ctx.fillRect(player.x - 100, player.y - 170, 200, 200);
     ctx.restore();
   }
-  drawSprite(ctx, { sheet: 'hero', frame: getHeroFrame(player), x: player.x, y: player.y, facing, scale: scale * pump, flash, tint: player.power >= 2 ? 'saturate(1.3) brightness(1.1)' : undefined });
+  drawSprite(ctx, { sheet: heroes[player.heroIndex ?? 0].sheet, frame: getHeroFrame(player), x: player.x, y: player.y, facing, scale: scale * pump, flash, tint: player.power >= 2 ? 'saturate(1.3) brightness(1.1)' : undefined });
 }
 
 function drawBeast(ctx, player, { flash }) {
@@ -134,7 +141,7 @@ export function drawPlayer(ctx, player) {
   ctx.beginPath();
   ctx.ellipse(player.x, GROUND_Y + 2, (form.body.w * 0.7 + 10) * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
-  const flash = player.hurtTimer > 0.25;
+  const flash = player.hurtTimer > 0.25 && !player.dead;
   if (player.furyTimer > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';

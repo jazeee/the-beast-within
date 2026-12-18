@@ -3,7 +3,7 @@ import { backgroundPainters } from './background.js';
 import { drawSprite, pickFrame } from './assets/sprite.js';
 import { drawEnemies } from './enemies/manage.js';
 import { drawHud, drawPanelText, TITLE_FONT } from './hud.js';
-import { drawParticles } from './particles.js';
+import { drawDecals, drawParticles } from './particles.js';
 import { drawPickups } from './pickups.js';
 import { drawPlayer } from './player/draw.js';
 import { drawProjectiles } from './projectiles.js';
@@ -25,6 +25,18 @@ function drawRisingPlayer(ctx, world) {
   ctx.fillStyle = '#2a1a10';
   ctx.beginPath();
   ctx.ellipse(player.x, GROUND_Y + 4, 50, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawBloodPool(ctx, player) {
+  if (!player.bloodPool) return;
+  ctx.fillStyle = 'rgba(90,0,8,0.85)';
+  ctx.beginPath();
+  ctx.ellipse(player.x, GROUND_Y + 4, 20 + player.bloodPool * 70, 5 + player.bloodPool * 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(170,16,26,0.6)';
+  ctx.beginPath();
+  ctx.ellipse(player.x - 8, GROUND_Y + 2, 10 + player.bloodPool * 40, 3 + player.bloodPool * 5, 0, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -67,6 +79,8 @@ export function renderWorld(ctx, world) {
 
   ctx.save();
   ctx.translate(-Math.round(world.cameraX), 0);
+  drawDecals(ctx, world);
+  drawBloodPool(ctx, world.player);
   if (world.phase === 'neff') drawNeffCutscene(ctx, world);
   const isBossGone = world.phase === 'bossDefeated' && (world.phaseTimer > 2 || Math.floor(world.phaseTimer * 12) % 2 === 0);
   if (isDefined(world.boss) && !isBossGone) world.boss.draw(ctx);

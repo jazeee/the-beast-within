@@ -6,6 +6,7 @@ import { createAudio } from './audio.js';
 import { loadArt } from './assets/load.js';
 import { setArt } from './assets/sprite.js';
 import { difficulties } from './difficulty.js';
+import { heroes } from './player/heroes.js';
 import { createInput } from './input.js';
 import { createWorld } from './world.js';
 import { respawnPlayer, updateWorld } from './game.js';
@@ -25,6 +26,7 @@ canvas.addEventListener('pointerdown', () => audio.unlock());
 
 const highScoreKey = 'the-beast-within-high-score';
 const difficultyKey = 'the-beast-within-difficulty';
+const heroKey = 'the-beast-within-hero';
 const app = {
   screen: 'title',
   time: 0,
@@ -33,6 +35,8 @@ const app = {
   finalScore: 0,
   highScore: Number(localStorage.getItem(highScoreKey) ?? 0),
   difficultyIndex: Number(localStorage.getItem(difficultyKey) ?? 0),
+  heroIndex: Number(localStorage.getItem(heroKey) ?? 0) % heroes.length,
+  titleStep: 'hero',
   loading: 0,
 };
 
@@ -49,7 +53,7 @@ window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
 function startStage({ stageIndex, carry }) {
-  app.world = createWorld({ audio, input, stageIndex, carry, difficulty: difficulties[app.difficultyIndex] });
+  app.world = createWorld({ audio, input, stageIndex, carry, difficulty: difficulties[app.difficultyIndex], heroIndex: app.heroIndex });
   app.screen = 'playing';
 }
 
@@ -62,14 +66,31 @@ function recordScore(score) {
 }
 
 function stepTitle() {
-  if (input.wasPressed('left') || input.wasPressed('right')) {
-    app.difficultyIndex = (app.difficultyIndex + (input.wasPressed('left') ? difficulties.length - 1 : 1)) % difficulties.length;
+  const delta = input.wasPressed('left') ? -1 : input.wasPressed('right') ? 1 : 0;
+  if (app.titleStep === 'hero') {
+    if (delta !== 0) {
+      app.heroIndex = (app.heroIndex + delta + heroes.length) % heroes.length;
+      localStorage.setItem(heroKey, String(app.heroIndex));
+      audio.play('move');
+    }
+    if (input.wasPressed('start')) {
+      audio.unlock();
+      audio.play('select');
+      app.titleStep = 'difficulty';
+    }
+    return;
+  }
+  if (delta !== 0) {
+    app.difficultyIndex = (app.difficultyIndex + delta + difficulties.length) % difficulties.length;
     localStorage.setItem(difficultyKey, String(app.difficultyIndex));
     audio.play('move');
   }
-  if (input.wasPressed('start')) {
-    audio.unlock();
+  if (input.wasPressed('pause')) {
+    app.titleStep = 'hero';
+    audio.play('move');
+  } else if (input.wasPressed('start')) {
     audio.play('select');
+    app.titleStep = 'hero';
     startStage({ stageIndex: 0 });
   }
 }
@@ -137,11 +158,11 @@ function render() {
     return;
   }
   if (app.screen === 'title') {
-    drawTitle(ctx, { time: app.time, difficultyIndex: app.difficultyIndex, highScore: app.highScore, loading: app.loading });
+    drawTitle(ctx, { time: app.time, heroIndex: app.heroIndex, difficultyIndex: app.difficultyIndex, step: app.titleStep, highScore: app.highScore, loading: app.loading });
     return;
   }
   if (app.screen === 'victory') {
-    drawVictory(ctx, { time: app.time, score: app.finalScore });
+    drawVictory(ctx, { time: app.time, score: app.finalScore, heroIndex: app.heroIndex });
     return;
   }
   if (isDefined(app.world)) renderWorld(ctx, app.world);

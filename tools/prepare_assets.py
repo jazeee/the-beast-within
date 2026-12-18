@@ -6,6 +6,7 @@ Usage: python3 tools/prepare_assets.py [cache_dir]
 Every source is CC0 or CC-BY; see CREDITS.md. Requires Pillow and ffmpeg.
 """
 import glob
+import json
 import re
 import os
 import subprocess
@@ -48,7 +49,38 @@ FILES = {
     'music-monstervania2.mp3': '13._monstervania_2_0.mp3',
     'music-void-estate.ogg': 'void_estate_0.ogg',
     'music-boss.wav': 'Juhani%20Junkala%20-%20Epic%20Boss%20Battle%20%5BSeamlessly%20Looping%5D.wav',
+    # Puffolotti's "Universal Prototype" beat-'em-up fighters (CC0). They share one rig and one cel layout.
+    'up-base.png': 'spritesheet_38.png',
+    'up-erika.png': 'erika_spritesheet.png',
+    'up-diana.png': 'diana_spritesheet.png',
 }
+
+# Cel indices into the Universal Prototype layout for every animation the hero needs.
+HERO_CELS = {
+    'idle': [240, 241, 242, 243, 244, 245, 246, 247],
+    'walk': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    'punch': [250, 251, 252, 253, 254, 255],
+    'cross': [280, 281, 282, 283, 284, 285],
+    'kick': [376, 377, 378, 379, 380, 381, 382],
+    'highKick': [400, 401, 402, 403, 404, 405, 406],
+    'uppercut': [270, 271, 272, 273, 274, 275, 276],
+    'crouch': [163, 164, 165],
+    'crouchKick': [709, 710, 711, 712, 713, 714],
+    'jump': [560, 561, 562, 563, 564],
+    'fall': [565, 566, 567, 568, 569],
+    'jumpKick': [644, 645, 646, 653, 654, 655],
+    'hurt': [57, 58, 59, 60, 61, 62],
+    'death': [63, 64, 65, 66, 67, 76, 77, 78, 79, 80],
+    'whirlwind': [552, 553, 554, 555, 556, 557],
+}
+# Four selectable heroes: two men (the base rig and a recoloured brawler) and two women.
+HEROES = {
+    'heroDrifter': ('up-base.png', 40, 80, None),
+    'heroBrawler': ('up-base.png', 40, 80, {37: (60, 60, 64), 38: (40, 40, 44), 39: (26, 26, 30), 40: (14, 14, 16), 25: (160, 30, 30), 26: (120, 20, 20), 27: (80, 12, 12), 28: (40, 6, 6), 9: (20, 16, 12), 10: (14, 11, 8), 11: (9, 7, 5), 12: (5, 4, 3)}),
+    'heroRanger': ('up-erika.png', 30, 180, None),
+    'heroValkyrie': ('up-diana.png', 30, 180, None),
+}
+HERO_HEIGHT = 96
 
 
 def fetch():
@@ -153,7 +185,6 @@ def encode(source, name, bitrate='96k'):
 def build_sprites():
     church = 'church'
     patreon = 'patreon'
-    copy(church, 'player/spritesheet/player.png', 'sprites/hero.png')
     copy(church, 'wizard/spritesheet/wizard.png', 'sprites/wizard.png')
     copy(church, 'angel/spritesheet/angel.png', 'sprites/angel.png')
     copy(church, 'burning-ghoul/spritesheet/v2/burning-ghoul.png', 'sprites/burning-ghoul.png')
@@ -195,6 +226,43 @@ def build_sprites():
     blue = {(0, 0, 255), (128, 0, 255), (64, 0, 128)}
     for name in ['wartaur', 'golem', 'frogman', 'blatty', 'andromalius', 'spitsnail', 'worm', 'minotaur']:
         clear_colors(os.path.join(CACHE, f'{name}.png'), f'sprites/{name}.png', blue)
+
+
+def build_heroes():
+    """Slices each Universal Prototype sheet into one horizontal strip of fixed cells, in HERO_CELS order."""
+    Image.MAX_IMAGE_PIXELS = None
+    order = [cel for cels in HERO_CELS.values() for cel in cels]
+    layout = {}
+    for name, (source, columns, rows, recolor) in HEROES.items():
+        sheet = Image.open(os.path.join(CACHE, source))
+        if recolor:
+            palette = sheet.getpalette()
+            for index, rgb in recolor.items():
+                palette[index * 3:index * 3 + 3] = rgb
+            sheet.putpalette(palette)
+        sheet = sheet.convert('RGBA')
+        cell_w, cell_h = sheet.width / columns, sheet.height / rows
+        cells = [sheet.crop((round((cel % columns) * cell_w), round((cel // columns) * cell_h), round((cel % columns + 1) * cell_w), round((cel // columns + 1) * cell_h))) for cel in order]
+        # Scale so a standing idle pose is HERO_HEIGHT pixels tall, and align every frame on one shared box.
+        idle_box = cells[0].getbbox()
+        scale = HERO_HEIGHT / (idle_box[3] - idle_box[1])
+        union = [min(c.getbbox()[i] for c in cells if c.getbbox()) if i < 2 else max(c.getbbox()[i] for c in cells if c.getbbox()) for i in range(4)]
+        frame_w, frame_h = round((union[2] - union[0]) * scale), round((union[3] - union[1]) * scale)
+        strip = Image.new('RGBA', (frame_w * len(cells), frame_h))
+        for index, cell in enumerate(cells):
+            scaled = cell.crop(union).resize((frame_w, frame_h), Image.LANCZOS)
+            strip.paste(scaled, (index * frame_w, 0))
+        # Quantizing keeps these large strips small without visible loss (the sources are indexed art anyway).
+        save(strip.quantize(colors=128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE), f'sprites/{name}.png')
+        anchor_x = round((cells[0].getbbox()[0] + cells[0].getbbox()[2]) / 2 - union[0]) * scale
+        layout[name] = {'frame': [frame_w, frame_h], 'anchor': [round(anchor_x), round((idle_box[3] - union[1]) * scale)]}
+    starts, cursor = {}, 0
+    for action, cels in HERO_CELS.items():
+        starts[action] = list(range(cursor, cursor + len(cels)))
+        cursor += len(cels)
+    with open(os.path.join(OUT, 'sprites', 'heroes.json'), 'w') as out:
+        json.dump({'animations': starts, 'heroes': layout}, out, indent=1)
+    print('heroes', layout)
 
 
 def build_backgrounds():
@@ -265,6 +333,7 @@ def build_audio():
 
 if __name__ == '__main__':
     fetch()
+    build_heroes()
     build_sprites()
     build_backgrounds()
     build_audio()
