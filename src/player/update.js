@@ -92,6 +92,9 @@ export function updatePlayer(world, dt) {
   }
 
   player.x = clamp(player.x, world.cameraX + 30, world.cameraX + 930);
+  if (player.form === 'hellBeast' && player.onGround) {
+    player.stride = ((player.stride ?? 0) + Math.abs(player.vx) * dt / 162) % 1;
+  }
   updateMelee(world, dt);
   updateSpecial(world, dt);
 }

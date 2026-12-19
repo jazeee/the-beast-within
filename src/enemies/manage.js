@@ -37,6 +37,21 @@ export function spawnEnemies(world, dt) {
   const { stage, player, difficulty } = world;
   if (world.phase !== 'walk') return;
 
+  if (!player.dead && world.cameraX >= world.lifeHuntX && player.x > world.cameraX + 220) {
+    world.lifeHuntX = Infinity;
+    const beast = createWolf({ x: world.cameraX - 60 });
+    beast.carriesLife = true;
+    beast.huntTime = 0;
+    beast.hp = 4;
+    beast.onDeath = () => {
+      if (beast.x < world.cameraX || world.phase !== 'walk') return;
+      const x = Math.max(world.cameraX + 40, Math.min(beast.x, player.x - 125));
+      world.pickups.push({ kind: 'life', x, y: GROUND_Y - 45, vy: -150, age: 0 });
+    };
+    addEnemy(world, beast);
+    spawnText(world, { x: world.cameraX + 300, y: GROUND_Y - 185, text: '◀ LIFE HOUND', color: '#89ff94', size: 16 });
+  }
+
   for (const orbX of stage.orbCarrierXs) {
     if (world.spawnedOrbs.has(orbX) || world.cameraX + WIDTH < orbX) continue;
     world.spawnedOrbs.add(orbX);
@@ -75,6 +90,7 @@ export function updateEnemies(world, dt) {
   for (const enemy of world.enemies) {
     enemy.animTime += enemyDt;
     enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
+    if (enemy.carriesLife === true) enemy.huntTime += dt;
     enemy.update(world, enemyDt);
     enemy.x += enemy.vx * enemyDt;
     if (enemy.y > GROUND_Y) enemy.y = GROUND_Y;
@@ -87,7 +103,7 @@ export function updateEnemies(world, dt) {
     if (!enemy.dead) continue;
     spawnEffect(world, { sheet: 'death', frames: [0, 1, 2, 3, 4, 5, 6, 7, 8], fps: 18, x: enemy.x, y: enemy.y - enemy.h * 0.2, scale: Math.max(1.2, enemy.h / 60) });
     if (enemy.carriesOrb) world.pickups.push({ kind: 'orb', x: enemy.x, y: enemy.y - 60, vy: -260, age: 0 });
-    else if (Math.random() < world.difficulty.heartChance) world.pickups.push({ kind: 'heart', x: enemy.x, y: enemy.y - 40, vy: -200, age: 0 });
+    else if (enemy.carriesLife !== true && Math.random() < world.difficulty.heartChance) world.pickups.push({ kind: 'heart', x: enemy.x, y: enemy.y - 40, vy: -200, age: 0 });
   }
   world.enemies = world.enemies.filter((enemy) => !enemy.dead && enemy.x > world.cameraX - 400 && enemy.x < world.cameraX + WIDTH + 400);
 }
@@ -100,6 +116,15 @@ export function drawEnemies(ctx, world) {
       ctx.beginPath();
       ctx.ellipse(enemy.x, GROUND_Y + 2, enemy.w * 0.55, 5, 0, 0, Math.PI * 2);
       ctx.fill();
+    }
+    if (enemy.carriesLife === true) {
+      drawSpriteGlow(ctx, { x: enemy.x, y: enemy.y - 30, innerRadius: 12, radius: 78, color: 'rgba(82,255,123,0.65)' });
+      ctx.save();
+      ctx.fillStyle = '#89ff94';
+      ctx.textAlign = 'center';
+      ctx.font = '16px Silkscreen, monospace';
+      ctx.fillText('1UP', enemy.x, enemy.y - 78);
+      ctx.restore();
     }
     if (enemy.elite) {
       ctx.save();

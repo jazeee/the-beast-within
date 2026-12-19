@@ -50,7 +50,12 @@ export function updatePickups(world, dt) {
     const box = { x: pickup.x - 24, y: pickup.y - 30, w: 48, h: 60 };
     if (!player.dead && doRectsOverlap(box, getHurtbox(player))) {
       pickup.collected = true;
-      if (pickup.kind === 'heart') collectHeart(world, pickup);
+      if (pickup.kind === 'life') {
+        player.lives++;
+        world.audio.play('powerUp');
+        spawnBurst(world, { x: pickup.x, y: pickup.y, color: '#89ff94', count: 22, glow: true });
+        spawnText(world, { x: player.x, y: player.y - 135, text: '+1 LIFE', color: '#89ff94', size: 20 });
+      } else if (pickup.kind === 'heart') collectHeart(world, pickup);
       else if (player.form === 'human') collectOrb(world, pickup);
       else collectOrbAsBeast(world, pickup);
     }
@@ -74,6 +79,20 @@ function drawHeart(ctx, { x, y, size }) {
 
 export function drawPickups(ctx, world) {
   for (const pickup of world.pickups) {
+    if (pickup.kind === 'life') {
+      if (pickup.age > 7 && Math.floor(pickup.age * 8) % 2 === 0) continue;
+      ctx.save();
+      ctx.font = '20px Silkscreen, monospace';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#071708';
+      ctx.fillStyle = '#89ff94';
+      const y = pickup.y + Math.sin(pickup.age * 5) * 4;
+      ctx.strokeText('1UP', pickup.x, y);
+      ctx.fillText('1UP', pickup.x, y);
+      ctx.restore();
+      continue;
+    }
     if (pickup.kind === 'heart') {
       if (pickup.age > 7 && Math.floor(pickup.age * 8) % 2 === 0) continue;
       drawHeart(ctx, { x: pickup.x, y: pickup.y + Math.sin(pickup.age * 5) * 3, size: 12 });

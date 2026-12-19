@@ -17,6 +17,8 @@ import zipfile
 from PIL import Image
 from costumes import dress_fighter
 from projectiles import build_projectiles
+from hell_run import build_hell_run
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'public', 'media')
@@ -206,6 +208,7 @@ def build_sprites():
     copy(patreon, 'Ghost-Files/PNG/ghost-idle.png', 'sprites/ghost.png')
     copy(patreon, 'demon-Files/PNG/demon-idle.png', 'sprites/demon-idle.png')
     copy(patreon, 'demon-Files/PNG/demon-attack-no-breath.png', 'sprites/demon-attack.png')
+    build_hell_run(Path(OUT) / 'sprites')
     build_projectiles()
     copy('sideview', 'sunny-dragon/PNG/spritesheets/sunny-dragon-fly.png', 'sprites/dragon.png')
     strip(find('sideview', 'Grotto-escape-2-FX/PNG/sprites/electro-shock/*.png'), 'fx/electro-shock.png')
