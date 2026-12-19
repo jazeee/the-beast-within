@@ -44,7 +44,7 @@ export function createWolf({ x, variant = 'hellhound' }) {
 }
 
 /** The glowing white wolf carrying a Spirit Ball. It keeps its distance instead of attacking. */
-export function createOrbCarrier({ x }) {
+export function createOrbCarrier({ x, fromLeft = false }) {
   return createEnemyBase({
     type: 'orbCarrier',
     x,
@@ -57,8 +57,15 @@ export function createOrbCarrier({ x }) {
     carriesOrb: true,
     update(world, dt) {
       const player = world.player;
+      if (fromLeft) {
+        // Match scrolling speed even on Easy, where the enemy timestep is shorter.
+        const target = Math.max(world.cameraX + 55, player.x - 110);
+        const gap = target - this.x;
+        this.vx = Math.max(-240, Math.min(540, gap / dt));
+        this.facing = player.x < this.x ? -1 : 1;
+        return;
+      }
       const distance = Math.abs(player.x - this.x);
-      // Wander toward the player, then hover at a short distance so they can be caught.
       const desired = distance < 140 ? Math.sign(this.x - player.x) * 70 : Math.sign(player.x - this.x) * 120;
       this.vx += (desired - this.vx) * Math.min(1, dt * 3);
       this.facing = Math.sign(this.vx) || this.facing;

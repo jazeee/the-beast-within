@@ -30,8 +30,6 @@ function startBossSequence(world) {
   world.controlsLocked = true;
   setPhase(world, 'neff');
   world.enemies.forEach((enemy) => {
-    // Banished orb carriers still pay out, so a player who never caught them can still transform.
-    if (enemy.carriesOrb) world.pickups.push({ kind: 'orb', x: enemy.x, y: enemy.y - 60, vy: -260, age: 0 });
     spawnEffect(world, { sheet: 'death', frames: [0, 1, 2, 3, 4, 5, 6, 7, 8], fps: 18, x: enemy.x, y: enemy.y - enemy.h * 0.2, scale: 1.4 });
   });
   world.enemies = [];
