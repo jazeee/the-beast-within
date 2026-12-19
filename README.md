@@ -73,19 +73,21 @@ Spirit Balls caught while already transformed grant **Beast Fury**: health, bonu
 
 Every boss has two forms. Deplete the first health bar and it rises again **enraged**: blood-red, larger, 30% faster, and with extra attacks (more projectiles, wider spreads, chained charges and leaps). The two pips beside the health bar show how many forms remain.
 
+The opening health bar is about 25% larger than the second one, except for the Crocodile Worm. Shoot down the Moldy Snail’s eggs before they hit the floor or they’ll hatch into attacking slugs.
+
 In stage 4, watch for the orange patch before the worm erupts. Its fireballs can be destroyed and no longer bounce. In stage 5, each aimed orb has a 50% chance to resist beast shots, even a whole volley. Jump over the ground waves from the boss's landing; those cannot be blocked.
 
-Each stage you reach unlocks its beast. Once you have transformed, **B** cycles through every beast unlocked so far, so from stage 2 onward you can swap between, say, the Werewolf's fireballs and the Weredragon's flight.
+Each stage you reach unlocks its beast. Once you have transformed, **B** cycles through every beast unlocked so far, so from stage 2 onward you can swap between, say, the Werewolf's spinning axes and the Weredragon's flight.
 
 ## Stages
 
 | # | Stage | Beast | Punch | Kick | Boss |
 | - | --- | --- | --- | --- | --- |
-| 1 | Graveyard | Werewolf | Fireball | Flaming dash | Aggar |
+| 1 | Graveyard | Werewolf | Spinning axe | Flaming dash | Aggar |
 | 2 | Crystal Caverns | Weredragon (flies) | Soul skull | Skull storm | Octeyes |
-| 3 | Sunken Palace | Stone Golem | Petrifying breath | Spinning slam | Moldy Snail |
+| 3 | Sunken Palace | Stone Golem | Bouncing boulder | Spinning slam | Moldy Snail |
 | 4 | Underworld | Hell Beast | Blood wave | Flaming uppercut | Crocodile Worm |
-| 5 | Neff's Domain | Golden Werewolf | Triple fireball | Super dash | Van Vader |
+| 5 | Neff's Domain | Golden Werewolf | Spinning axe and two fireballs | Super dash | Van Vader |
 
 ## Layout
 

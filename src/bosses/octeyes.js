@@ -10,6 +10,7 @@ export function createOcteyes({ arenaX }) {
     name: 'Octeyes',
     hp: 44,
     x: centerX,
+    facing: -1,
     y: GROUND_Y + 300,
     w: 110,
     h: 220,
@@ -17,6 +18,7 @@ export function createOcteyes({ arenaX }) {
     shootTimer: 2,
     charging: 0,
     update(world, dt) {
+      this.facing = Math.sign(world.player.x - this.x) || this.facing;
       if (this.entering) {
         this.y -= 140 * dt;
         if (this.y <= this.targetY) {
@@ -36,7 +38,7 @@ export function createOcteyes({ arenaX }) {
           const fan = (speed, offset) => {
             for (let i = 0; i < count; i++) {
               const angle = Math.PI * 0.6 + ((i + offset) / (count - 1)) * Math.PI * 0.8;
-              world.projectiles.push(createProjectile({ kind: 'eyeball', owner: 'enemy', x: this.x, y: this.y - 130, vx: Math.cos(angle) * speed, vy: -Math.sin(angle) * speed + 50, r: 10, damage: 1, destructible: true, life: 4 }));
+              world.projectiles.push(createProjectile({ kind: 'eyeball', owner: 'enemy', x: this.x, y: this.y - 130, vx: -this.facing * Math.cos(angle) * speed, vy: -Math.sin(angle) * speed + 50, r: 10, damage: 1, destructible: true, life: 4 }));
             }
           };
           fan(210, 0);
@@ -63,7 +65,7 @@ export function createOcteyes({ arenaX }) {
         frame: charging ? pickFrame({ frames: [20, 21, 22, 23], fps: 12, time: this.t }) : pickFrame({ frames: [0, 1, 2, 3, 4, 5, 6, 7], fps: 8, time: this.t }),
         x: this.x,
         y: this.y,
-        facing: -1,
+        facing: this.facing,
         flash: this.hitFlash > 0.06,
         ...getFormLook(this, { scale: 2.6, tint: charging ? 'hue-rotate(160deg) brightness(1.3)' : undefined }),
       });
