@@ -1,4 +1,4 @@
-import { GROUND_Y } from '../constants.js';
+import { GRAVITY, GROUND_Y } from '../constants.js';
 import { damageEnemy, getHurtbox } from '../combat.js';
 import { createProjectile } from '../projectiles.js';
 import { spawnBurst, spawnEffect, spawnRing } from '../particles.js';
@@ -207,7 +207,8 @@ const beastSpecials = {
       player.vy = -640;
       player.vx = player.facing * 380;
       player.onGround = false;
-      player.special = { name: 'spin', timer: 2, damage: 4, hit: new Set() };
+      const flightTime = (-player.vy + Math.sqrt(player.vy ** 2 + 2 * GRAVITY * (GROUND_Y - player.y))) / GRAVITY;
+      player.special = { name: 'spin', timer: flightTime, flightTime, direction: player.facing, damage: 4, hit: new Set() };
       world.audio.play('jump');
       return 0.3;
     },

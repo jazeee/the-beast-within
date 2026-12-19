@@ -21,6 +21,17 @@ export function createWolf({ x, variant = 'hellhound' }) {
     leapTimer: 1.2 + Math.random(),
     update(world, dt) {
       const distance = world.player.x - this.x;
+      if (this.carriesLife === true) {
+        if (this.huntTime > 7) {
+          this.facing = -1;
+          this.vx = -440;
+          return;
+        }
+        this.facing = Math.sign(distance) || this.facing;
+        const gap = Math.max(world.cameraX + 48, world.player.x - 115) - this.x;
+        this.vx = Math.max(-95, Math.min(560, gap / dt));
+        return;
+      }
       if (this.y >= GROUND_Y) {
         this.y = GROUND_Y;
         this.vy = 0;

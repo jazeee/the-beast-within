@@ -71,6 +71,10 @@ Press attacks in rhythm; presses made mid-move are buffered.
 
 Chained hits build a hit counter, and every hit past the second scores a bonus. As a beast, holding ↑ aims the power shot upward.
 
+### Extra lives
+
+Once per stage, a green **Life Hound** enters from the left at a random point. It retreats after seven seconds. Turn around, kill it and double back for the **1UP**. It stays where it drops for ten seconds, so keep it on screen.
+
 ### Beast form
 
 Spirit Balls caught while already transformed grant **Beast Fury**: health, bonus score, and double damage for 10 seconds. Once you have transformed, every other Spirit Ball carrier is replaced by an **ambush** of two red-glowing elite enemies worth double points.

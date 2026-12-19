@@ -85,6 +85,9 @@ function drawBeast(ctx, player, { flash }) {
   } else if (isAttacking) {
     sheet = look.attackSheet ?? sheet;
     frame = pickFrame({ frames: look.attack, fps: 14, time: player.animTime });
+  } else if (player.form === 'hellBeast' && player.onGround && Math.abs(player.vx) > 10) {
+    sheet = 'hellBeastRun';
+    frame = Math.floor(player.stride * 12);
   } else if (Math.abs(player.vx) > 10) {
     frame = pickFrame({ frames: look.walk, fps: 10, time: player.animTime });
   } else {
@@ -93,9 +96,14 @@ function drawBeast(ctx, player, { flash }) {
   const special = player.special;
   ctx.save();
   if (special?.name === 'spin') {
-    ctx.translate(player.x, player.y - 60);
-    ctx.rotate(player.animTime * 18 * player.facing);
-    ctx.translate(-player.x, -(player.y - 60));
+    const progress = 1 - special.timer / special.flightTime;
+    const angle = progress * progress * (3 - 2 * progress) * 4 * Math.PI;
+    ctx.translate(player.x, player.y - 70);
+    ctx.rotate(angle * special.direction);
+    ctx.imageSmoothingEnabled = true;
+    drawSprite(ctx, { sheet, frame: look.idle[0], x: 0, y: 70, facing: special.direction, scale: form.scale, flash });
+    ctx.restore();
+    return;
   }
   if (special?.name === 'dash' || special?.name === 'uppercut') {
     for (let trail = 3; trail >= 1; trail--) {

@@ -22,6 +22,7 @@ export function createWorld({ audio, input, stageIndex, carry, difficulty, heroI
     arenaX: undefined,
     spawnedOrbs: new Set(),
     spawnTimer: 1.5,
+    lifeHuntX: stage.length * (0.18 + Math.random() * 0.61),
     phase: 'intro',
     phaseTimer: 0,
     transform: undefined,

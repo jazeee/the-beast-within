@@ -10,6 +10,7 @@ export const sheets = {
   }])),
   wartaur: { file: 'sprites/wartaur.png', frame: [80, 80], anchor: [50, 80], facesRight: false },
   golem: { file: 'sprites/golem.png', frame: [64, 72], anchor: [41, 72], facesRight: false },
+  hellBeastRun: { file: 'sprites/hell-beast-run.png', frame: [64, 70], anchor: [33, 70], facesRight: false },
   hellBeastIdle: { file: 'sprites/hell-beast-idle.png', frame: [55, 67], anchor: [29, 67], facesRight: false },
   hellBeastBreath: { file: 'sprites/hell-beast-breath.png', frame: [64, 64], anchor: [34, 64], facesRight: false },
   dragon: { file: 'sprites/dragon.png', frame: [192, 176], anchor: [95, 100], facesRight: false },
