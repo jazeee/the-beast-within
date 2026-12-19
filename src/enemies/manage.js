@@ -40,9 +40,14 @@ export function spawnEnemies(world, dt) {
   for (const orbX of stage.orbCarrierXs) {
     if (world.spawnedOrbs.has(orbX) || world.cameraX + WIDTH < orbX) continue;
     world.spawnedOrbs.add(orbX);
-    // Once transformed, a carrier would only offer Beast Fury; every other one becomes a tougher ambush instead.
-    if (player.form !== 'human' && world.spawnedOrbs.size % 2 === 0) spawnAmbush(world);
-    else world.enemies.push(createOrbCarrier({ x: world.cameraX + WIDTH + 40 }));
+    if (world.spawnedOrbs.size % 2 === 1) {
+      world.enemies.push(createOrbCarrier({ x: world.cameraX + WIDTH + 40 }));
+    } else if (player.form === 'human') {
+      world.enemies.push(createOrbCarrier({ x: world.cameraX - 60, fromLeft: true }));
+      spawnText(world, { x: world.cameraX + 155, y: GROUND_Y - 130, text: '◀ SPIRIT WOLF', color: '#bdf', size: 16 });
+    } else {
+      spawnAmbush(world);
+    }
   }
   // A missed Spirit Ball would make the boss far harder, so keep offering carriers until the player has transformed.
   const isCarrierPresent = world.enemies.some((enemy) => enemy.carriesOrb) || world.pickups.some((pickup) => pickup.kind === 'orb');
@@ -50,7 +55,7 @@ export function spawnEnemies(world, dt) {
     world.extraCarrierTimer = (world.extraCarrierTimer ?? 6) - dt;
     if (world.extraCarrierTimer <= 0) {
       world.extraCarrierTimer = 8;
-      world.enemies.push(createOrbCarrier({ x: world.cameraX + WIDTH + 40 }));
+      world.enemies.push(createOrbCarrier({ x: world.cameraX - 60, fromLeft: true }));
     }
   }
 

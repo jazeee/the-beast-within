@@ -2,7 +2,7 @@
 
 A side-scrolling browser beat-'em-up drawn with CC0/CC-BY pixel art (see [CREDITS.md](CREDITS.md)).
 
-Choose one of four heroes (Diana, Marcus, Erika or Dante). Zeus raises you from the grave to rescue Athena from the sorcerer Neff. Kill the glowing white wolves to collect Spirit Balls. Each one makes you stronger, and the third one transforms you into that stage's beast.
+Choose one of four heroes (Diana, Marcus, Erika or Dante). Zeus raises you from the grave to rescue Athena from the sorcerer Neff. Kill the glowing white wolves to collect Spirit Balls. Each one makes you stronger, and the third one transforms you into that stage's beast. Watch for the second and fourth wolves coming from behind while you're human. Turn left and strike, or use Whirlwind to hit both sides. Wolves left alive at the boss entrance won't drop a Spirit Ball.
 
 ## Run
 
