@@ -1,0 +1,21 @@
+name: Request arcade deployment
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger the arcade build and Pages deployment
+        env:
+          GH_TOKEN: ${{ secrets.ARCADE_DISPATCH_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo '::warning::ARCADE_DISPATCH_TOKEN is not configured. The scheduled arcade build will pick up this update.'
+            exit 0
+          fi
+          gh workflow run pages.yml --repo jazeee/games --ref main

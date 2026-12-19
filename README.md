@@ -4,6 +4,12 @@ A side-scrolling browser beat-'em-up drawn with CC0/CC-BY pixel art (see [CREDIT
 
 Choose one of four heroes (Diana, Marcus, Erika or Dante). Zeus raises you from the grave to rescue Athena from the sorcerer Neff. Kill the glowing white wolves to collect Spirit Balls. Each one makes you stronger, and the third one transforms you into that stage's beast.
 
+## Deployment
+
+[Play on Jazeee Arcade](https://games.jazeee.com/the-beast-within/). The [arcade workflow](https://github.com/jazeee/games/actions/workflows/pages.yml) builds this game's `main` branch and publishes it alongside the arcade. It also checks for updates hourly.
+
+For immediate deployment requests on pushes to `main`, configure `ARCADE_DISPATCH_TOKEN` in [Actions secrets](https://github.com/jazeee/the-beast-within/settings/secrets/actions). Use a fine-grained token restricted to the [arcade repository](https://github.com/jazeee/games) with **Actions: Read and write**. Without it the scheduled check still runs. Check publication against the [live game revision](https://games.jazeee.com/game-version.txt).
+
 ## Run
 
 ```sh
