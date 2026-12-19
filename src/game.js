@@ -45,6 +45,8 @@ function reviveBoss(world, boss, dt) {
   boss.reviving -= dt;
   boss.hitFlash = Math.floor(boss.reviving * 12) % 2 ? 0.1 : 0;
   if (before === 2.2) {
+    boss.maxHp = boss.enragedHp;
+    world.enemies = [];
     world.projectiles = world.projectiles.filter((projectile) => projectile.owner === 'player');
     world.audio.play('transform', { volume: 0.45, rate: 0.68 });
     world.audio.play('roar', { rate: 0.4 });
@@ -85,6 +87,7 @@ function updateBossFight(world, dt) {
     setPhase(world, 'bossDefeated');
     world.audio.play('explode');
     world.projectiles = [];
+    world.enemies = [];
     world.controlsLocked = true;
     world.audio.playMusic(undefined);
   }
@@ -141,8 +144,9 @@ export function updateWorld(world, dt) {
       player.vx = 0;
       if (world.phaseTimer > 3.2) {
         const boss = bossFactories[stage.boss]({ arenaX: world.arenaX });
-        boss.hp = Math.round(boss.hp * world.difficulty.bossHp);
-        boss.maxHp = boss.hp;
+        boss.enragedHp = Math.round(boss.hp * world.difficulty.bossHp);
+        boss.maxHp = stage.boss === 'crocodileWorm' ? boss.enragedHp : Math.round(boss.enragedHp * 1.25);
+        boss.hp = boss.maxHp;
         world.boss = boss;
         world.flash = 0.8;
         world.audio.play('roar');

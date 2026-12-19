@@ -1,4 +1,5 @@
 import { GROUND_Y } from './constants.js';
+import { createSlug } from './enemies/slug.js';
 import { doRectsOverlap, isDefined } from './util.js';
 import { drawBloodWave, updateBloodWave } from './bloodWave.js';
 import { damageEnemy, getHurtbox, hurtPlayer } from './combat.js';
@@ -46,8 +47,8 @@ export function updateProjectiles(world, dt) {
     projectile.x += projectile.vx * step;
     projectile.y += projectile.vy * step;
     projectile.update?.(world, step);
+    if (projectile.life <= 0) continue;
     if (projectile.kind === 'bloodWave') {
-      if (projectile.life <= 0) continue;
       updateBloodWave(world, projectile);
     }
     if (projectile.kind === 'soulSkull') {
@@ -63,6 +64,10 @@ export function updateProjectiles(world, dt) {
       } else if (projectile.gravity > 0) {
         projectile.life = 0;
         spawnBurst(world, { x: projectile.x, y: GROUND_Y, color: projectile.color ?? '#fa0', count: 6 });
+        if (projectile.kind === 'egg' && world.phase === 'boss' && !world.boss.dead && world.boss.reviving === 0) {
+          world.enemies.push(createSlug(projectile.x));
+        }
+        continue;
       }
     }
 
@@ -72,8 +77,7 @@ export function updateProjectiles(world, dt) {
       for (const target of targets) {
         if (projectile.hit.has(target) || target.dead || !doRectsOverlap(box, getHurtbox(target))) continue;
         projectile.hit.add(target);
-        // Stone Golem breath petrifies ordinary enemies in one hit, but only chips bosses.
-        const landed = damageEnemy(world, { target, damage: projectile.petrifies && !target.isBoss ? target.hp : projectile.damage, fromX: projectile.x - projectile.vx });
+        const landed = damageEnemy(world, { target, damage: projectile.damage, fromX: projectile.x - projectile.vx });
         if (landed) spawnHitGore(world, { projectile, target });
         if (!projectile.pierce) projectile.life = 0;
       }
@@ -157,8 +161,13 @@ export function drawProjectiles(ctx, world) {
       case 'soulSkull':
         drawSoulSkull(ctx, projectile);
         break;
-      case 'breath':
-        drawSprite(ctx, { sheet: 'breathFire', frame: Math.min(4, Math.floor(age * 9)), x, y, facing, scale: 1, alpha: 0.9, tint: 'grayscale(1) brightness(1.4)' });
+      case 'axe':
+      case 'goldAxe':
+      case 'rock':
+        drawSprite(ctx, {
+          sheet: projectile.kind, frame: 0, x, y, facing, scale: r / 14,
+          rotation: facing * age * (projectile.kind === 'rock' ? 8 : 21),
+        });
         break;
       case 'bloodWave':
         drawBloodWave(ctx, projectile);
@@ -169,27 +178,12 @@ export function drawProjectiles(ctx, world) {
       case 'water':
         drawGlowBall(ctx, { x, y, r, inner: '#e0ffff', outer: '#3cb4d8' });
         break;
-      case 'slime':
-        ctx.fillStyle = '#9adb3c';
-        ctx.strokeStyle = '#2a4a10';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(x, y, r * 1.3, r * 0.9, Math.atan2(projectile.vy, projectile.vx), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        break;
+      case 'egg':
       case 'eyeball':
-        ctx.fillStyle = '#f4eee0';
-        ctx.strokeStyle = '#300';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#c01818';
-        ctx.beginPath();
-        ctx.arc(x + Math.sign(projectile.vx) * r * 0.35, y + Math.sign(projectile.vy) * r * 0.2, r * 0.5, 0, Math.PI * 2);
-        ctx.fill();
+        drawSprite(ctx, {
+          sheet: projectile.kind, frame: 0, x, y, scale: r / 14,
+          rotation: projectile.kind === 'egg' ? age * 5 : Math.atan2(projectile.vy, projectile.vx),
+        });
         break;
       case 'darkOrb':
         drawGlowBall(ctx, { x, y, r: r * (1 + Math.sin(age * 20) * 0.15), inner: '#ffffff', outer: '#a040ff' });

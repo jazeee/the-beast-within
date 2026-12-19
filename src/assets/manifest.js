@@ -30,7 +30,7 @@ export const sheets = {
   ghost: { file: 'sprites/ghost.png', frame: [64, 80], anchor: [32, 42], facesRight: false },
   wizard: { file: 'sprites/wizard.png', frame: [81, 66], anchor: [38, 66], facesRight: false },
   angel: { file: 'sprites/angel.png', frame: [122, 117], anchor: [61, 100], facesRight: true },
-  andromalius: { file: 'sprites/andromalius.png', frame: [57, 88], anchor: [28, 88], facesRight: false },
+  andromalius: { file: 'sprites/andromalius.png', frame: [57, 88], anchor: [28, 88], facesRight: true },
   spitsnail: { file: 'sprites/spitsnail.png', frame: [32, 32], anchor: [16, 32], facesRight: false },
   worm: { file: 'sprites/worm.png', frame: [32, 32], anchor: [16, 32], facesRight: true },
   demonIdle: { file: 'sprites/demon-idle.png', frame: [160, 144], anchor: [85, 128], facesRight: false },
@@ -51,7 +51,11 @@ export const sheets = {
   spark: { file: 'fx/spark.png', frame: [32, 32], anchor: [16, 16] },
   lightning: { file: 'fx/lightning.png', frame: [64, 128], anchor: [32, 128] },
   darkBolt: { file: 'fx/dark-bolt.png', frame: [64, 88], anchor: [32, 88] },
-  breathFire: { file: 'fx/breath-fire.png', frame: [131, 96], anchor: [120, 60], facesRight: false },
+  axe: { file: 'fx/axe.png', frame: [32, 32], anchor: [16, 16] },
+  goldAxe: { file: 'fx/goldAxe.png', frame: [32, 32], anchor: [16, 16] },
+  rock: { file: 'fx/rock.png', frame: [32, 32], anchor: [16, 16] },
+  eyeball: { file: 'fx/eyeball.png', frame: [28, 28], anchor: [14, 14] },
+  egg: { file: 'fx/egg.png', frame: [28, 28], anchor: [14, 14] },
   hellBurn: { file: 'fx/hell-beast-burn.png', frame: [74, 160], anchor: [37, 160] },
 };
 

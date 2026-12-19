@@ -16,6 +16,7 @@ import zipfile
 
 from PIL import Image
 from costumes import dress_fighter
+from projectiles import build_projectiles
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'public', 'media')
@@ -205,7 +206,7 @@ def build_sprites():
     copy(patreon, 'Ghost-Files/PNG/ghost-idle.png', 'sprites/ghost.png')
     copy(patreon, 'demon-Files/PNG/demon-idle.png', 'sprites/demon-idle.png')
     copy(patreon, 'demon-Files/PNG/demon-attack-no-breath.png', 'sprites/demon-attack.png')
-    copy(patreon, 'demon-Files/PNG/breath-fire.png', 'fx/breath-fire.png')
+    build_projectiles()
     copy('sideview', 'sunny-dragon/PNG/spritesheets/sunny-dragon-fly.png', 'sprites/dragon.png')
     strip(find('sideview', 'Grotto-escape-2-FX/PNG/sprites/electro-shock/*.png'), 'fx/electro-shock.png')
     for effect in ['slash-upward', 'slash-circular', 'slash-horizontal', 'energy-smack']:
@@ -220,7 +221,7 @@ def build_sprites():
     copy('magic', 'spritesheets/spark.png', 'fx/spark.png')
     copy('magic', 'spritesheets/Lightning.png', 'fx/lightning.png')
     copy('magic', 'spritesheets/Dark-Bolt.png', 'fx/dark-bolt.png')
-    for name, count in [('fx/explosion.png', 12), ('fx/enemy-fireball.png', 3), ('fx/skull.png', 4), ('fx/orb.png', 7), ('fx/breath-fire.png', 5)]:
+    for name, count in [('fx/explosion.png', 12), ('fx/enemy-fireball.png', 3), ('fx/skull.png', 4), ('fx/orb.png', 7)]:
         print(name, 'cell width', regrid(name, count))
     # Redshrike-style sheets mark unused cells and labels with solid blue or purple boxes.
     blue = {(0, 0, 255), (128, 0, 255), (64, 0, 128)}

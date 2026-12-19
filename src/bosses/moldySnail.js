@@ -3,7 +3,6 @@ import { drawSprite, pickFrame } from '../assets/sprite.js';
 import { createProjectile } from '../projectiles.js';
 import { createBossBase, drawEnragedAura, drawWarning, getFormLook, hurtPlayerOnTouch } from './base.js';
 
-/** Moldy Snail: spits slime, hides in its shell (invulnerable, crackling with electricity), then charges. */
 export function createMoldySnail({ arenaX }) {
   const homeX = arenaX + 760;
   return createBossBase({
@@ -35,10 +34,14 @@ export function createMoldySnail({ arenaX }) {
         if (this.spitTimer <= 0) {
           this.spitTimer = 1.8 - rage * 0.6;
           this.spitting = 0.4;
-          const player = world.player;
-          // Enraged: a three-way spread instead of a single glob.
-          const spread = this.phase >= 2 ? [-120, 0, 120] : [0];
-          spread.forEach((offset) => world.projectiles.push(createProjectile({ kind: 'slime', owner: 'enemy', x: this.x - 70, y: this.y - 90, vx: (player.x + offset - this.x + 70) / 1, vy: -420, gravity: 840, r: 12, damage: 1, destructible: true })));
+          const x = this.x - 70;
+          for (const offset of this.phase >= 2 ? [-120, 0, 120] : [0]) {
+            const landing = Math.max(arenaX + 24, Math.min(arenaX + 936, world.player.x + offset));
+            world.projectiles.push(createProjectile({
+              kind: 'egg', owner: 'enemy', x, y: this.y - 90, vx: (landing - x) / 1.16,
+              vy: -420, gravity: 840, r: 13, damage: 1, pierce: true, destructible: true, color: '#d6e891',
+            }));
+          }
         }
         if (this.stateTimer <= 0) {
           this.state = 'hide';

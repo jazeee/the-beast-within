@@ -140,30 +140,39 @@ export function updateMelee(world, dt) {
   }
 }
 
-function launchFireball(world, { vy = 0, damage }) {
-  const player = world.player;
-  // Holding Up aims power shots diagonally upward to reach flyers.
-  const aim = world.input.isDown('up') ? -380 : 0;
-  world.projectiles.push(
-    // Fired at hip height (with a tall hitbox) so it hits low creatures like hounds and wolves too.
-    createProjectile({ kind: 'fireball', owner: 'player', x: player.x + player.facing * 40, y: player.y - 52, vx: player.facing * (aim === 0 ? 640 : 560), vy: vy + aim, r: 22, h: 64, damage, tint: player.form === 'goldenWerewolf' ? 'hue-rotate(30deg) brightness(1.4)' : undefined }),
-  );
+function throwAxe(world) {
+  const { player, input } = world;
+  const golden = player.form === 'goldenWerewolf';
+  const shot = {
+    owner: 'player', x: player.x + player.facing * 40, y: player.y - 52,
+    vx: player.facing * (input.isDown('up') ? 560 : 640), vy: input.isDown('up') ? -380 : 0,
+    r: 22, h: 64, damage: 3,
+  };
+  if (golden) {
+    for (const side of [-1, 1]) {
+      world.projectiles.push(createProjectile({
+        ...shot, kind: 'fireball', y: shot.y - 28 + side * 32, vy: shot.vy - 70 + side * 70,
+        tint: 'hue-rotate(30deg) brightness(1.4)',
+      }));
+    }
+    world.audio.play('fire');
+  }
+  world.projectiles.push(createProjectile({ ...shot, kind: golden ? 'goldAxe' : 'axe', y: shot.y - (golden ? 28 : 0), vy: shot.vy - (golden ? 70 : 0) }));
+  world.audio.play('swing', { rate: 0.75 });
 }
 
 /** Special abilities for each beast. `ranged` maps to punch, `movement` maps to kick. */
 const beastSpecials = {
   werewolf: {
     ranged: (world) => {
-      launchFireball(world, { damage: 3 });
-      world.audio.play('fire');
+      throwAxe(world);
       return 0.38;
     },
     movement: (world) => startDash(world, { damage: 3 }),
   },
   goldenWerewolf: {
     ranged: (world) => {
-      [-160, 0, 160].forEach((vy) => launchFireball(world, { vy, damage: 3 }));
-      world.audio.play('fire');
+      throwAxe(world);
       return 0.42;
     },
     movement: (world) => startDash(world, { damage: 5 }),
@@ -185,25 +194,12 @@ const beastSpecials = {
   stoneGolem: {
     ranged: (world) => {
       const player = world.player;
-      [-40, 0, 40].forEach((vy, index) => {
-        world.projectiles.push(
-          createProjectile({
-            kind: 'breath',
-            owner: 'player',
-            x: player.x + player.facing * 50,
-            y: player.y - 70,
-            vx: player.facing * (300 + index * 30),
-            vy: vy + (world.input.isDown('up') ? -280 : 0),
-            r: 14,
-            h: 80,
-            damage: 2,
-            petrifies: true,
-            pierce: true,
-            life: 0.6,
-          }),
-        );
-      });
-      world.audio.play('fire');
+      world.projectiles.push(createProjectile({
+        kind: 'rock', owner: 'player', x: player.x + player.facing * 48, y: player.y - 48,
+        vx: player.facing * 530, vy: world.input.isDown('up') ? -405 : -50,
+        gravity: 410, bounces: 1, r: 25, damage: 4, pierce: true, color: '#a89787',
+      }));
+      world.audio.play('bossHit', { rate: 0.7 });
       return 0.5;
     },
     movement: (world) => {
